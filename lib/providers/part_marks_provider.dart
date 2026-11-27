@@ -52,3 +52,4 @@ final watchlistPartsProvider =
     NotifierProvider<PartMarksNotifier, List<PartMark>>(
   () => PartMarksNotifier('watchlist_parts'),
 );
+typedef PartsProvider = NotifierProvider<PartMarksNotifier, List<PartMark>>;

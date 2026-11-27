@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../models/movie.dart';
 import 'movie_card.dart';
+import '../providers/part_marks_provider.dart';
 
 class MovieGrid extends StatelessWidget {
   final List<Movie> movies;
+  final PartsProvider? filterBy;
 
-  const MovieGrid({super.key, required this.movies});
+  const MovieGrid({super.key, required this.movies, this.filterBy});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +20,8 @@ class MovieGrid extends StatelessWidget {
       children: movies.map((movie) => 
                     MovieCard(
                       movie: movie,
-                      )).toList(),  
+                      filterBy: filterBy,
+                      )).toList(),
                     );
   }
 }

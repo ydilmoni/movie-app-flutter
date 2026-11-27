@@ -9,12 +9,14 @@ import '../widgets/list_buttons.dart';
 import '../widgets/expandable_text.dart';
 import '../models/media_details.dart';
 import '../providers/language_provider.dart';
+import '../providers/part_marks_provider.dart';
 
 class DetailsScreen extends ConsumerWidget {
   final Movie movie;
-  static const wideBreakpoint = 700.0;                                   // (A)
+  final PartsProvider? filterBy;
+  static const wideBreakpoint = 700.0;
 
-  const DetailsScreen({super.key, required this.movie});
+  const DetailsScreen({super.key, required this.movie, this.filterBy}); // (A)
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,21 +25,27 @@ class DetailsScreen extends ConsumerWidget {
     final language = ref.watch(languageProvider);
     final yearText = Text(
       _years(loaded, language),
-      textDirection: TextDirection.ltr,                                // (E)
+      textDirection: TextDirection.ltr, // (E)
       style: Theme.of(context).textTheme.titleMedium,
     );
     // the pieces                                                         (B)
-    final title = Text(movie.title, style: Theme.of(context).textTheme.headlineSmall);
+    final title = Text(
+      movie.title,
+      style: Theme.of(context).textTheme.headlineSmall,
+    );
     final genres = loaded == null
         ? const SizedBox.shrink()
-        : Text(loaded.genres.join(' · '),
-            style: const TextStyle(color: AppColors.textSecondary));
+        : Text(
+            loaded.genres.join(' · '),
+            style: const TextStyle(color: AppColors.textSecondary),
+          );
     final overview = detailsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Text('Error: $error'),
       data: (details) => ExpandableText(text: details.overview),
     );
-    final extras = Column(                                               // (C)
+    final extras = Column(
+      // (C)
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (loaded != null && loaded.collectionId != null) ...[
@@ -46,7 +54,11 @@ class DetailsScreen extends ConsumerWidget {
         ],
         if (loaded != null && loaded.seasons.isNotEmpty) ...[
           const SizedBox(height: 16),
-          SeasonsSection(series: movie, seasons: loaded.seasons),
+          SeasonsSection(
+            series: movie,
+            seasons: loaded.seasons,
+            filterBy: filterBy,
+          ),
         ],
       ],
     );
@@ -55,7 +67,7 @@ class DetailsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(movie.title)),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final isWide = constraints.maxWidth > wideBreakpoint;          // (D)
+          final isWide = constraints.maxWidth > wideBreakpoint; // (D)
           return ListView(
             padding: const EdgeInsets.all(16),
             children: isWide
@@ -69,10 +81,16 @@ class DetailsScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Wrap(                                       // (E)
+                              Wrap(
+                                // (E)
                                 spacing: 16,
                                 crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [title, yearText, genres, ListButtons(movie: movie)],
+                                children: [
+                                  title,
+                                  yearText,
+                                  genres,
+                                  ListButtons(movie: movie),
+                                ],
                               ),
                               const SizedBox(height: 16),
                               overview,
@@ -115,7 +133,8 @@ class DetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _poster(double width) {                                         // (F)
+  Widget _poster(double width) {
+    // (F)
     return SizedBox(
       width: width,
       child: movie.posterUrl == null
@@ -129,10 +148,11 @@ class DetailsScreen extends ConsumerWidget {
 
   String _years(MediaDetails? loaded, String language) {
     final start = movie.releaseDate.split('-').first;
-    if (loaded == null || movie.mediaType != 'tv') return start;     // (C)
-if (loaded.inProduction) return '$start–${language == 'he-IL' ? 'היום' : 'Today'}';
+    if (loaded == null || movie.mediaType != 'tv') return start; // (C)
+    if (loaded.inProduction)
+      return '$start–${language == 'he-IL' ? 'היום' : 'Today'}';
     final end = loaded.lastAirDate.split('-').first;
-    if (end.isEmpty || end == start) return start;                   // (D)
+    if (end.isEmpty || end == start) return start; // (D)
     return '$start–$end';
   }
 }

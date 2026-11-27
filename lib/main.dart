@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'widgets/language_button.dart';
 import 'providers/language_provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'providers/part_marks_provider.dart';
 
 
 
@@ -36,9 +37,9 @@ class _MainAppState extends ConsumerState<MainApp> {
     final language = ref.watch(languageProvider);
 		final screens = [
 			const HomeScreen(),   // 0
-			MovieListScreen(provider: favoritesProvider, emptyMessage: 'No favorites yet.'),
-			MovieListScreen(provider: watchlistProvider, emptyMessage: 'Nothing to watch yet.'),
-			MovieListScreen(provider: watchedProvider , emptyMessage: 'Nothing watched yet.'),
+			MovieListScreen(provider: favoritesProvider, partsProvider: favoritePartsProvider, emptyMessage: 'No favorites yet.'),
+			MovieListScreen(provider: watchlistProvider, partsProvider: watchlistPartsProvider, emptyMessage: 'Nothing to watch yet.'),
+			MovieListScreen(provider: watchedProvider, partsProvider: watchedPartsProvider, emptyMessage: 'Nothing watched yet.'),
 
 		];
 		return MaterialApp(

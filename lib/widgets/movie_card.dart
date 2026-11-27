@@ -4,11 +4,12 @@ import '../theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/movie_lists_provider.dart';
 import '../screens/details_screen.dart';
-
+import '../providers/part_marks_provider.dart';
 class MovieCard extends ConsumerWidget {
   final Movie movie;
+  final PartsProvider? filterBy;
 
-  const MovieCard({super.key, required this.movie});
+  const MovieCard({super.key, required this.movie, this.filterBy});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,8 +45,7 @@ class MovieCard extends ConsumerWidget {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => DetailsScreen(movie: movie),
-                      ),
+                        builder: (context) => DetailsScreen(movie: movie, filterBy: filterBy),                      ),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(6),

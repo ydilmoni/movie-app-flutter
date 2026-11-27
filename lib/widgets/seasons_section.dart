@@ -8,15 +8,19 @@ import '../models/episode.dart';
 import '../utils/date_format.dart';
 import '../theme/app_theme.dart';
 import '../models/movie.dart';
+import '../models/part_mark.dart';
+import '../providers/part_marks_provider.dart';
 
 class SeasonsSection extends ConsumerStatefulWidget {
   final Movie series;
   final List<Season> seasons;
+  final PartsProvider? filterBy;
 
   const SeasonsSection({
     super.key,
     required this.series,
     required this.seasons,
+    this.filterBy,
   });
 
   @override
@@ -26,23 +30,33 @@ class SeasonsSection extends ConsumerStatefulWidget {
 class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
   static const gap = 8.0;
   bool showAll = false;
+  bool showUnmarked = false;
   int? selectedNumber; // (B)
 
   @override
   Widget build(BuildContext context) {
+    final seasons = _filteredSeasons();
+    final canFilter = _marks() != null;
     return LayoutBuilder(
       builder: (context, constraints) {
         final perRow = ((constraints.maxWidth + gap) / (SeasonTile.width + gap))
             .floor();
         final limit = (perRow < 1 ? 1 : perRow) * 2;
-        final hasMore = widget.seasons.length > limit;
+        final hasMore = seasons.length > limit;
         final visible = showAll || !hasMore
-            ? widget.seasons
-            : widget.seasons.take(limit).toList();
-
+            ? seasons
+            : seasons.take(limit).toList();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (canFilter)
+              TextButton.icon(
+                onPressed: () => setState(() => showUnmarked = !showUnmarked),
+                icon: Icon(
+                  showUnmarked ? Icons.filter_alt : Icons.filter_alt_off,
+                ),
+                label: Text(showUnmarked ? 'Only marked' : 'Show all'),
+              ),
             Wrap(
               spacing: gap,
               runSpacing: gap,
@@ -73,6 +87,38 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
     );
   }
 
+  List<PartMark>? _marks() {
+    final filter = widget.filterBy;
+    if (filter == null) return null;
+    final marks = ref
+        .watch(filter)
+        .where((m) => m.series.isSame(widget.series))
+        .toList();
+    return marks.isEmpty ? null : marks;
+  }
+
+  List<Season> _filteredSeasons() {
+    final marks = showUnmarked ? null : _marks();
+    if (marks == null) return widget.seasons;
+    return widget.seasons.where((s) {
+      return marks.any(
+        (m) =>
+            m.part == seasonPart(s.number) ||
+            m.part.startsWith('s${s.number}e'),
+      );
+    }).toList();
+  }
+
+  bool _isShown(int seasonNumber, int episodeNumber) {
+    final marks = showUnmarked ? null : _marks();
+    if (marks == null) return true;
+    return marks.any(
+      (m) =>
+          m.part == seasonPart(seasonNumber) ||
+          m.part == episodePart(seasonNumber, episodeNumber),
+    );
+  }
+
   Widget _buildEpisodes(int seasonNumber) {
     // (E)
     final episodesAsync = ref.watch(
@@ -85,6 +131,9 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
       data: (episodes) {
         // (D)
         final range = _dateRange(episodes);
+        final shown = episodes
+            .where((e) => _isShown(seasonNumber, e.number))
+            .toList();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -99,7 +148,7 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
               spacing: gap,
               runSpacing: gap,
               children: [
-                for (final episode in episodes)
+                for (final episode in shown)
                   EpisodeTile(
                     series: widget.series,
                     seasonNumber: seasonNumber,
