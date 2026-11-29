@@ -1,55 +1,65 @@
-import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/part_mark.dart';
-import 'storage_provider.dart';
+import '../services/marks_repository.dart';
 
 class PartMarksNotifier extends Notifier<List<PartMark>> {
-  PartMarksNotifier(this.storageKey);
-  final String storageKey;
+  PartMarksNotifier(this.listName);
+  final String listName;
 
   @override
   List<PartMark> build() {
-    final prefs = ref.read(prefsProvider);
-    final texts = prefs.getStringList(storageKey) ?? [];
-    return texts.map((text) => PartMark.fromJson(jsonDecode(text))).toList();
+    final userId = ref.watch(userIdProvider).value;
+    if (userId == null) return [];
+    _load();
+    return [];
+  }
+
+  Future<void> _load() async {
+    final rows = await ref.read(marksRepositoryProvider).fetch(listName);
+    if (!ref.mounted) return;
+    state = [
+      for (final r in rows)
+        if (r.part != '') PartMark(series: r.movie, part: r.part),
+    ];
   }
 
   bool contains(PartMark mark) => state.any((m) => m.isSame(mark));
 
-  void toggle(PartMark mark) {
-    if (contains(mark)) {
-      state = state.where((m) => !m.isSame(mark)).toList();
-    } else {
-      state = [...state, mark];
-    }
-    _save();
-  }
+  Future<void> toggle(PartMark mark) => setAll([mark], !contains(mark));
 
-  void setAll(List<PartMark> marks, bool isOn) {
+  // ponytail: assumes all marks belong to one series (true for every caller today)
+  Future<void> setAll(List<PartMark> marks, bool isOn) async {
+    if (marks.isEmpty) return;
     final others = state.where((m) => !marks.any((x) => x.isSame(m))).toList();
     state = isOn ? [...others, ...marks] : others;
-    _save();
-  }
-
-  void _save() {
-    final prefs = ref.read(prefsProvider);
-    final texts = state.map((m) => jsonEncode(m.toJson())).toList();
-    prefs.setStringList(storageKey, texts);
+    final repo = ref.read(marksRepositoryProvider);
+    final series = marks.first.series;
+    final parts = [for (final m in marks) m.part];
+    try {
+      if (isOn) {
+        await repo.add(listName, series, parts);
+      } else {
+        await repo.remove(listName, series, parts);
+      }
+    } catch (e) {
+      await _load();
+    }
   }
 }
 
 final favoritePartsProvider =
     NotifierProvider<PartMarksNotifier, List<PartMark>>(
-  () => PartMarksNotifier('favorite_parts'),
+  () => PartMarksNotifier('favorites'),
 );
 
 final watchedPartsProvider =
     NotifierProvider<PartMarksNotifier, List<PartMark>>(
-  () => PartMarksNotifier('watched_parts'),
+  () => PartMarksNotifier('watched'),
 );
 
 final watchlistPartsProvider =
     NotifierProvider<PartMarksNotifier, List<PartMark>>(
-  () => PartMarksNotifier('watchlist_parts'),
+  () => PartMarksNotifier('watchlist'),
 );
+
 typedef PartsProvider = NotifierProvider<PartMarksNotifier, List<PartMark>>;

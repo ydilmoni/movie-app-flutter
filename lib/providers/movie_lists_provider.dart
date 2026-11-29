@@ -1,35 +1,42 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/movie.dart';
-import 'dart:convert';
-import 'storage_provider.dart';
+import '../services/marks_repository.dart';
 
 class MovieListNotifier extends Notifier<List<Movie>> {
-  MovieListNotifier(this.storageKey);
-  final String storageKey;
+  MovieListNotifier(this.listName);
+  final String listName;
+
   @override
   List<Movie> build() {
-    final prefs = ref.read(prefsProvider);
-    final texts = prefs.getStringList(storageKey) ?? [];
-    return texts.map((text) => Movie.fromJson(jsonDecode(text))).toList();
+    final userId = ref.watch(userIdProvider).value;
+    if (userId == null) return [];
+    _load();
+    return [];
+  }
+
+  Future<void> _load() async {
+    final rows = await ref.read(marksRepositoryProvider).fetch(listName);
+    if (!ref.mounted) return;
+    state = [for (final r in rows) if (r.part == '') r.movie];
   }
 
   bool contains(Movie movie) => state.any((m) => m.isSame(movie));
 
-  void toggle(Movie movie) {
-    if (contains(movie)) {
-      state = state
-          .where((m) => !m.isSame(movie))
-          .toList(); // רשימה חדשה, בלי הסרט
-    } else {
-      state = [...state, movie]; // רשימה חדשה, עם הסרט
+  Future<void> toggle(Movie movie) async {
+    final repo = ref.read(marksRepositoryProvider);
+    final wasIn = contains(movie);
+    state = wasIn
+        ? state.where((m) => !m.isSame(movie)).toList()
+        : [...state, movie];
+    try {
+      if (wasIn) {
+        await repo.remove(listName, movie, ['']);
+      } else {
+        await repo.add(listName, movie, ['']);
+      }
+    } catch (e) {
+      await _load();
     }
-    _save();
-  }
-
-  void _save() {
-    final prefs = ref.read(prefsProvider);
-    final texts = state.map((movie) => jsonEncode(movie.toJson())).toList();
-    prefs.setStringList(storageKey, texts);
   }
 }
 

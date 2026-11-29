@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/movie_lists_provider.dart';
 import '../screens/details_screen.dart';
 import '../providers/part_marks_provider.dart';
+import '../models/part_mark.dart';
+import '../providers/details_provider.dart';
+
 class MovieCard extends ConsumerWidget {
   final Movie movie;
   final PartsProvider? filterBy;
@@ -17,8 +20,18 @@ class MovieCard extends ConsumerWidget {
     final isFavorite = favorites.any((m) => m.isSame(movie));
     final watchlist = ref.watch(watchlistProvider);
     final isInWatchlist = watchlist.any((m) => m.isSame(movie));
-    final watched = ref.watch(watchedProvider);
-    final isItWatched = watched.any((m) => m.isSame(movie));
+    final isTv = movie.mediaType == 'tv';
+    final seasons = isTv
+        ? ref.watch(detailsProvider(movie)).value?.seasons
+        : null;
+    final episodes = seasons == null
+        ? <PartMark>[]
+        : allEpisodes(movie, seasons);
+    final watchedParts = ref.watch(watchedPartsProvider);
+    final isItWatched = isTv
+        ? episodes.isNotEmpty &&
+              episodes.every((m) => watchedParts.any((w) => w.isSame(m)))
+        : ref.watch(watchedProvider).any((m) => m.isSame(movie));
 
     final year = movie.releaseDate.length >= 4
         ? movie.releaseDate.substring(0, 4)
@@ -45,7 +58,9 @@ class MovieCard extends ConsumerWidget {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => DetailsScreen(movie: movie, filterBy: filterBy),                      ),
+                        builder: (context) =>
+                            DetailsScreen(movie: movie, filterBy: filterBy),
+                      ),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(6),
@@ -83,8 +98,15 @@ class MovieCard extends ConsumerWidget {
                         : Icons.check_circle_outline,
                     isSelected: isItWatched,
                     tooltip: 'Already seen',
-                    onPressed: () =>
-                        ref.read(watchedProvider.notifier).toggle(movie),
+                    onPressed: () {
+                      if (!isTv) {
+                        ref.read(watchedProvider.notifier).toggle(movie);
+                      } else if (episodes.isNotEmpty) {
+                        ref
+                            .read(watchedPartsProvider.notifier)
+                            .setAll(episodes, !isItWatched);
+                      }
+                    },
                   ),
                 ),
               ],

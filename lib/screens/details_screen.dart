@@ -89,7 +89,10 @@ class DetailsScreen extends ConsumerWidget {
                                   title,
                                   yearText,
                                   genres,
-                                  ListButtons(movie: movie),
+                                  ListButtons(
+                                    movie: movie,
+                                    seasons: loaded?.seasons,
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 16),
@@ -117,7 +120,10 @@ class DetailsScreen extends ConsumerWidget {
                               const SizedBox(height: 4),
                               genres,
                               const SizedBox(height: 8),
-                              ListButtons(movie: movie),
+                              ListButtons(
+                                movie: movie,
+                                seasons: loaded?.seasons,
+                              ),
                             ],
                           ),
                         ),
