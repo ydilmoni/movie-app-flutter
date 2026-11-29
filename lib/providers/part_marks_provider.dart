@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/part_mark.dart';
 import '../services/marks_repository.dart';
+import 'package:flutter/foundation.dart';
 
 class PartMarksNotifier extends Notifier<List<PartMark>> {
   PartMarksNotifier(this.listName);
@@ -42,6 +43,7 @@ class PartMarksNotifier extends Notifier<List<PartMark>> {
         await repo.remove(listName, series, parts);
       }
     } catch (e) {
+      debugPrint('save failed: $e');
       await _load();
     }
   }

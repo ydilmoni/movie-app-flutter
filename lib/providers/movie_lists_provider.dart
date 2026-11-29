@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/movie.dart';
 import '../services/marks_repository.dart';
-
+import 'package:flutter/foundation.dart';
 class MovieListNotifier extends Notifier<List<Movie>> {
   MovieListNotifier(this.listName);
   final String listName;
@@ -35,6 +35,7 @@ class MovieListNotifier extends Notifier<List<Movie>> {
         await repo.add(listName, movie, ['']);
       }
     } catch (e) {
+      debugPrint('save failed: $e');
       await _load();
     }
   }

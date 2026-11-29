@@ -36,13 +36,16 @@ class MarksRepository {
   }
 
   Future<void> remove(String list, Movie movie, List<String> parts) async {
-    await client
+    final base = client
         .from('marks')
         .delete()
         .eq('list', list)
         .eq('media_type', movie.mediaType)
-        .eq('media_id', movie.id)
-        .inFilter('part', parts);
+        .eq('media_id', movie.id);
+    final query = parts.length == 1
+        ? base.eq('part', parts.single)
+        : base.inFilter('part', parts);
+    await query;
   }
 }
 
