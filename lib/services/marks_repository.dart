@@ -19,20 +19,22 @@ class MarksRepository {
   }
 
   Future<void> add(String list, Movie movie, List<String> parts) async {
-    await client.from('marks').upsert(
-      [
-        for (final part in parts)
-          {
-            'list': list,
-            'media_type': movie.mediaType,
-            'media_id': movie.id,
-            'part': part,
-            'movie': movie.toJson(),
-          },
-      ],
-      onConflict: 'user_id,list,media_type,media_id,part',
-      ignoreDuplicates: true,
-    );
+    await client
+        .from('marks')
+        .upsert(
+          [
+            for (final part in parts)
+              {
+                'list': list,
+                'media_type': movie.mediaType,
+                'media_id': movie.id,
+                'part': part,
+                'movie': movie.toJson(),
+              },
+          ],
+          onConflict: 'user_id,list,media_type,media_id,part',
+          ignoreDuplicates: true,
+        );
   }
 
   Future<void> remove(String list, Movie movie, List<String> parts) async {
@@ -54,6 +56,7 @@ final marksRepositoryProvider = Provider<MarksRepository>(
 );
 
 final userIdProvider = StreamProvider<String?>((ref) {
-  return Supabase.instance.client.auth.onAuthStateChange
-      .map((event) => event.session?.user.id);
+  return Supabase.instance.client.auth.onAuthStateChange.map(
+    (event) => event.session?.user.id,
+  );
 });

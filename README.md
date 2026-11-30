@@ -1,6 +1,6 @@
 # Movie App (Flutter)
 
-Browse popular movies, search the TMDB catalog, and keep a list of favorites.
+Browse popular movies and TV series, search the TMDB catalog, and track what you love, want to watch and already watched, down to single episodes. Lists sync to the cloud (Supabase), so the phone and the browser show the same data.
 Built with Flutter and Riverpod, with the API layer injected through a provider so it can be replaced by a fake in tests.
 
 | Home | Search | Favorites |
@@ -15,7 +15,9 @@ The grid adapts to the screen width (landscape):
 
 - Popular movies from [TMDB](https://www.themoviedb.org/)
 - Search (press Enter; an empty search returns to popular)
-- Three independent lists: Favorites, Watchlist, Watched. Mark a movie from its card, see each list in its own tab. Saved on the device (`shared_preferences`), so they survive a restart
+- Email + password login (Supabase Auth)
+- Three independent lists: Favorites, Watchlist, Watched. Mark a movie from its card, see each list in its own tab. Saved in a Supabase Postgres table with row-level security, so each user sees only their own marks, on any device
+- Series tracking: mark single episodes or a whole season. A season shows `4/22` watched, and its ✓ is computed from the episodes. Opening a series from a list shows only the marked seasons and episodes (with a Show all toggle)
 - Movies and TV series: `Movies | Series` buttons next to the search field. A movie and a series with the same TMDB id are kept apart in the lists
 - Details screen: tap a poster to see genres and overview. A movie that is part of a collection shows the other parts in release order. A TV show shows its years (`1989–Today`), season tiles, and the episodes of the chosen season. Phone and wide layouts
 - Hebrew / English: a 🌐 menu in the top bar switches the TMDB language, and the whole app switches to right-to-left in Hebrew
@@ -24,18 +26,21 @@ The grid adapts to the screen width (landscape):
 
 ## Tech
 
-Flutter · Dart · [Riverpod 3](https://riverpod.dev/) · `http` · `shared_preferences` · TMDB REST API
+Flutter · Dart · [Riverpod 3](https://riverpod.dev/) · `http` · [Supabase](https://supabase.com/) (Postgres, Auth, RLS) · TMDB REST API · Web + Android
 
 ## How it is built
 
 ```
 UI        screens/ + widgets/      ConsumerWidget, reads providers with ref.watch
 State     providers/               favorites, search text, language (Notifier), movies (FutureProvider)
-Service   services/movie_api.dart  MovieApi: HTTP + JSON -> Movie
+Service   services/movie_api.dart          MovieApi: HTTP + JSON -> Movie
+          services/marks_repository.dart   MarksRepository: Supabase marks table
 ```
 
 - **No prop drilling.** The movie card and the list screens read straight from the list providers.
-- **One class, three lists.** `MovieListNotifier` takes a storage key, and `favoritesProvider`, `watchlistProvider` and `watchedProvider` are three instances of it.
+- **One class, three lists.** `MovieListNotifier` takes a list name, and `favoritesProvider`, `watchlistProvider` and `watchedProvider` are three instances of it.
+- **Optimistic saving.** A tap updates the screen at once, then saves to Supabase. If the save fails, the list reloads from the server.
+- **One table for everything.** Every mark is a row (`list`, `media_type`, `media_id`, `part`). `part` is empty for a whole movie, `s3` for a season, `s3e5` for an episode.
 - **Movies follow the search text and language.** `moviesProvider` watches `searchQueryProvider` and `languageProvider`, so a new search or language refetches by itself.
 - **Dependency injection.** `moviesProvider` does not create `MovieApi`. It gets it from `movieApiProvider`. In tests the provider is overridden with `FakeMovieApi`, so tests run without network and with known data.
 
@@ -48,11 +53,16 @@ final container = ProviderContainer(
 ## Run it
 
 1. Get a free API key at [themoviedb.org](https://www.themoviedb.org/settings/api).
-2. Create `env.json` in the project root (it is in `.gitignore`, the key never goes to git):
+2. Create a Supabase project with a `marks` table and RLS policies (schema in [ARCHITECTURE.md](ARCHITECTURE.md#5-data-flow)).
+3. Create `env.json` in the project root (it is in `.gitignore`, the keys never go to git):
    ```json
-   { "TMDB_KEY": "your_key_here" }
+   {
+     "TMDB_KEY": "your_key_here",
+     "SUPABASE_URL": "https://your-project.supabase.co",
+     "SUPABASE_ANON_KEY": "your_publishable_key"
+   }
    ```
-3. Run:
+4. Run:
    ```bash
    flutter pub get
    flutter run -d chrome --dart-define-from-file=env.json
@@ -73,9 +83,9 @@ flutter test
 lib/
   main.dart                 ProviderScope, theme, bottom navigation
   models/movie.dart         Movie + fromJson
-  services/movie_api.dart   MovieApi (TMDB calls)
-  providers/                favorites, search, movies, movieApi, language, storage
-  screens/                  home_screen, movie_list_screen, details_screen
+  services/                 MovieApi (TMDB calls), MarksRepository (Supabase)
+  providers/                lists, series part marks, search, movies, details, language, media type
+  screens/                  login_screen, home_screen, movie_list_screen, details_screen
   widgets/                  movie_card, movie_grid, seasons_section, season/episode tiles, part_buttons, list_buttons, expandable_text
   theme/app_theme.dart      colors and ThemeData
 test/                       movie_model_test, movies_provider_test

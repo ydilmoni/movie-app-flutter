@@ -1,11 +1,12 @@
 # Architecture — Movie App
 
-> Status: v0.3 · 2026-11-11 · Flutter (web + mobile) · Riverpod 3 · Data: TMDB API
+> Status: v0.4 · 2026-11-30 · Flutter (web + Android) · Riverpod 3 · Data: TMDB API · Lists: Supabase (Postgres + Auth)
 
 ## 1. What the app does
 
 | Screen | What the user does |
 |---|---|
+| **Login** | Signs in or creates an account with email + password. Shown whenever there is no session. Logout is in the top bar. |
 | **Home** | Sees popular movies. Types in the search field and presses Enter to search (empty search → popular again). Taps a heart to add/remove a favorite. |
 | **Favorites / Watchlist / Watched** | Sees the movies marked in that list. Can unmark them. A movie can be in any combination of the three lists. |
 
@@ -22,19 +23,20 @@ Navigation: a bottom bar with four tabs (Home, Favorites, Watchlist, Watched). `
 ┌──────────── State ──────────┐
 │ providers/   Riverpod providers
 └──────────────┬──────────────┘
-               │ calls (injected through movieApiProvider)
-┌──────────── Service ────────┐
-│ services/movie_api.dart   class MovieApi: HTTP + JSON → Movie
-└──────────────┬──────────────┘
-               ▼
-          TMDB REST API
+               │ calls (injected through movieApiProvider / marksRepositoryProvider)
+┌──────────── Service ────────────────────────────────┐
+│ services/movie_api.dart          MovieApi: HTTP + JSON → Movie
+│ services/marks_repository.dart   MarksRepository: rows in the marks table
+└──────────────┬──────────────────────────┬───────────┘
+               ▼                          ▼
+          TMDB REST API          Supabase (Postgres + Auth)
 ```
 
 **Rules**
 - UI never imports `http` and never sees JSON. It only gets `Movie` objects.
 - `Movie` is plain data (`final` fields + `fromJson` + `posterUrl` getter). No HTTP.
 - No prop drilling: widgets read shared state from providers, not through constructors. `MovieCard` gets only `movie`.
-- Providers never create `MovieApi` themselves. They get it from `movieApiProvider`, so tests can replace it.
+- Providers never create `MovieApi` or `MarksRepository` themselves. They get them from `movieApiProvider` and `marksRepositoryProvider`, so tests can replace them.
 - State is immutable: a provider's `state` is replaced with a new list, never changed in place.
 
 ## 3. Providers
@@ -46,12 +48,13 @@ Navigation: a bottom bar with four tabs (Home, Favorites, Watchlist, Watched). `
 | `languageProvider` | `NotifierProvider<…, String>` | TMDB language, `he-IL` or `en-US` (`setLanguage`) | `moviesProvider`, `LanguageButton` |
 | `mediaTypeProvider` | `NotifierProvider<…, String>` | `movie` or `tv` (`toggleMediaType`). The value goes straight into the TMDB path (`/movie/popular`, `/tv/popular`). Set by the `Movies \| Series` buttons (`setMediaType`) | `moviesProvider`, Home |
 | `moviesProvider` | `FutureProvider<List<Movie>>` | Popular or search results in the chosen language and media type | Home (`.when`) |
-| `favoritesProvider`, `watchlistProvider`, `watchedProvider` | `NotifierProvider<MovieListNotifier, List<Movie>>` | Three independent lists of the same class, each with its own storage key (`toggle`). Loads from `prefsProvider` in `build`, saves on every `toggle` | `MovieCard`, `MovieListScreen` |
+| `favoritesProvider`, `watchlistProvider`, `watchedProvider` | `NotifierProvider<MovieListNotifier, List<Movie>>` | Three independent lists of the same class, each with its own list name (`toggle`). `build` watches `userIdProvider` and loads the user's rows with `part = ''`. `toggle` updates the screen first, then saves; on a save error it reloads from the server | `MovieCard`, `MovieListScreen` |
 | `detailsProvider` | `FutureProvider.autoDispose.family<MediaDetails, Movie>` | Overview, genres, collection id, seasons, last air date and in-production flag of one movie / TV show (`/{mediaType}/{id}`) | `DetailsScreen` |
 | `collectionProvider` | `FutureProvider.autoDispose.family<List<Movie>, int>` | The movies of one collection, sorted by release date (`/collection/{id}`) | `CollectionRow` |
 | `seasonProvider` | `FutureProvider.autoDispose.family<List<Episode>, ({int tvId, int season})>` | The episodes of one season. The key is a record, so each show + season pair gets its own cached result (`/tv/{id}/season/{n}`) | `SeasonsSection` |
-| `favoritePartsProvider`, `watchlistPartsProvider`, `watchedPartsProvider` | `NotifierProvider<PartMarksNotifier, List<PartMark>>` | Marks on parts of a series, saved in shared_preferences. Watched is stored per episode only; a season's watched state is computed from its episodes (`4/22`), so the two never disagree | `PartButtons`, `SeasonTile` |
-| `prefsProvider` | `Provider<SharedPreferences>` | Device storage. No default: `main` opens it (`await`) and injects it with `overrideWithValue` | `favoritesProvider` |
+| `favoritePartsProvider`, `watchlistPartsProvider`, `watchedPartsProvider` | `NotifierProvider<PartMarksNotifier, List<PartMark>>` | Marks on parts of a series (rows with `part` = `s13` / `s17e4`). Watched is stored per episode only; a season's or a whole series' watched state is computed from its episodes (`4/22`), so they never disagree. `setAll` marks or unmarks many parts in one request | `PartButtons`, `SeasonTile`, `ListButtons`, `MovieCard` |
+| `marksRepositoryProvider` | `Provider<MarksRepository>` | The Supabase client wrapper (`fetch`, `add`, `remove`) | both list notifiers |
+| `userIdProvider` | `StreamProvider<String?>` | The signed-in user id, from `onAuthStateChange`. A new user → the lists reload; logout → they empty | both list notifiers |
 
 `MainApp` keeps only `currentTab` in `setState`. `SeasonsSection` keeps `showAll` and `selectedNumber`, and `ExpandableText` keeps `isExpanded`. All of these are local UI state, so they do not need a provider.
 
@@ -59,22 +62,24 @@ Navigation: a bottom bar with four tabs (Home, Favorites, Watchlist, Watched). `
 
 ```
 lib/
-├── main.dart                     opens SharedPreferences, ProviderScope, MaterialApp, theme, bottom navigation
+├── main.dart                     Supabase.initialize, ProviderScope, MaterialApp, AuthGate, theme, bottom navigation, logout
 ├── models/
 │   ├── movie.dart
 │   ├── media_details.dart        MediaDetails (overview, genres, collectionId, seasons, lastAirDate, inProduction) + Season
 │   ├── episode.dart              Episode (number, name, airDate)
 │   └── part_mark.dart            PartMark (series + part 's13' / 's17e4'), seasonPart, episodePart
 ├── services/
-│   └── movie_api.dart            class MovieApi: getPopularMovies(language, mediaType), searchMovies(query, language, mediaType), getDetails, getCollection, getSeason
+│   ├── movie_api.dart            class MovieApi: getPopularMovies(language, mediaType), searchMovies(query, language, mediaType), getDetails, getCollection, getSeason
+│   └── marks_repository.dart     class MarksRepository (fetch, add, remove) + marksRepositoryProvider + userIdProvider
 ├── providers/
 │   ├── movie_lists_provider.dart MovieListNotifier + favorites, watchlist and watched providers
 │   ├── part_marks_provider.dart  PartMarksNotifier (toggle, setAll) + favorite/watchlist/watched parts of a series
 │   ├── language_provider.dart    LanguageNotifier + languageProvider
 │   ├── media_type_provider.dart  MediaTypeNotifier + mediaTypeProvider (movie / tv)
-│   ├── storage_provider.dart     prefsProvider (overridden in main)
+│   ├── details_provider.dart     detailsProvider, collectionProvider, seasonProvider
 │   └── search_provider.dart      searchQueryProvider, movieApiProvider, moviesProvider
 ├── screens/
+│   ├── login_screen.dart         AuthGate (StreamBuilder on auth state) + LoginScreen (email, password, sign in / create account)
 │   ├── home_screen.dart          search field + Movies | Series buttons + MovieGrid
 │   ├── movie_list_screen.dart    any list provider as a MovieGrid, or an empty message
 │   └── details_screen.dart       LayoutBuilder: phone (title, poster + year/genres/buttons, overview below) or wide > 700 (poster beside title row + overview); then collection or seasons
@@ -95,6 +100,7 @@ lib/
     └── app_theme.dart            AppColors + ThemeData (see DESIGN_SYSTEM.md)
 test/
 ├── movie_model_test.dart         Movie.fromJson (TV fields)
+├── movie_lists_provider_test.dart list toggles (needs a fake MarksRepository since the move to Supabase)
 └── movies_provider_test.dart     FakeMovieApi + moviesProvider test
 ```
 
@@ -117,11 +123,24 @@ Language menu     → ref.read(languageProvider.notifier).setLanguage('en-US')
 **Favorites**
 ```
 tap heart  → ref.read(favoritesProvider.notifier).toggle(movie)
-           → state = new list (added or removed by movie.id)
-           → _save(): the list is written to shared_preferences
+           → state = new list (added or removed)   ← screen updates at once
            → every widget that watches favoritesProvider rebuilds:
              MovieCard (filled heart + green border), MovieListScreen
+           → repo.add / repo.remove → Supabase marks table
+           → on error: reload the list from the server (undoes the change)
 Watchlist and Watched work the same way, through the buttons on the poster.
+Watched on a whole series = setAll on every episode (allEpisodes).
+```
+
+**The marks table** (one row per mark)
+```
+user_id    default auth.uid(), RLS: a user sees and changes only own rows
+list       favorites | watchlist | watched
+media_type movie | tv
+media_id   TMDB id
+part       '' = whole movie/series, 's13' = season, 's17e4' = episode
+movie      jsonb copy of the Movie (poster, title) for the list screens
+unique (user_id, list, media_type, media_id, part)
 ```
 List items are compared with `Movie.isSame` (`id` + `mediaType`), not by object, because every API call creates new `Movie` objects, and a movie and a TV show can share the same TMDB `id`.
 
@@ -146,8 +165,10 @@ flutter test
 | Service | A class, injected through `movieApiProvider` | Can be replaced by a fake in tests |
 | Lists | One `MovieListNotifier` class, three providers, three separate lists (not one status field) | A movie can be favorite, watched and on the watchlist in any combination |
 | Navigation | `BottomNavigationBar` (fixed, 4 tabs) + `IndexedStack`, no router | Few screens. GoRouter only if deep links are needed |
-| Favorites storage | `shared_preferences`, a list of JSON strings under `favorites` (`Movie.toJson` / `fromJson`) | One small list, no queries needed. Cloud (Supabase + login) later, by replacing what `prefsProvider` holds |
-| Opening storage | `await` in `main`, then `overrideWithValue` | `build` must return at once and cannot wait for storage to open |
+| List storage | Supabase: one `marks` table for all lists and parts, RLS per user (was `shared_preferences` until 2026-11-29) | Same lists on the phone and in the browser. RLS keeps each user's rows private with no server code |
+| Login | Email + password (Supabase Auth, email confirmation off) | Simplest to start. Google sign-in later |
+| Saving | Optimistic: change the screen, then save; reload on error | The tap feels instant; a failed save does not leave a wrong screen |
+| Keys | `SUPABASE_URL` + publishable key in `env.json`. Never the secret key | The publishable key is safe in the app only because RLS is on |
 
 ## 8. Errors
 
@@ -160,8 +181,10 @@ flutter test
 ```
 flutter run -d chrome --dart-define-from-file=env.json
 ```
-`env.json`: `{"TMDB_KEY": "<your key>"}`
+`env.json`: `{"TMDB_KEY": "...", "SUPABASE_URL": "...", "SUPABASE_ANON_KEY": "<publishable key>"}`
+
+Android APK: `flutter build apk --release --dart-define-from-file=env.json`
 
 ## 10. Not now
 
-UI translation (ARB files; RTL already follows `languageProvider`), cloud sync, marking seasons and episodes in the three lists (planned: episode-level watched, filtered series view from a list), filtering the lists by movie/TV, genres, a retry button, more tests (search, favorites toggle).
+UI translation (ARB files; RTL already follows `languageProvider`), Google sign-in, filter chips on the series screen, filtering the lists by movie/TV, genres, endless scrolling, a retry button. Titles in the lists keep the language they were saved in.
