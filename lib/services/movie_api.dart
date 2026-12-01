@@ -6,15 +6,17 @@ import '../models/episode.dart';
 
 const _apiKey = String.fromEnvironment('TMDB_KEY');
 const _baseUrl = 'https://api.themoviedb.org/3';
+typedef MoviesPage = ({List<Movie> movies, int total});
 
 class MovieApi {
-  Future<List<Movie>> getPopularMovies(
+  Future<MoviesPage> getPopularMovies(
     String language,
     String mediaType,
+    int page,
   ) async {
     final response = await http.get(
       Uri.parse(
-        '$_baseUrl/$mediaType/popular?api_key=$_apiKey&language=$language',
+        '$_baseUrl/$mediaType/popular?api_key=$_apiKey&language=$language&page=$page',
       ),
     );
     if (response.statusCode != 200) {
@@ -22,19 +24,23 @@ class MovieApi {
     }
     final data = jsonDecode(response.body);
     final List results = data['results'];
-    return results
-        .map((json) => Movie.fromJson(json, mediaType: mediaType))
-        .toList();
+    return (
+      movies: results
+          .map((json) => Movie.fromJson(json, mediaType: mediaType))
+          .toList(),
+      total: data['total_results'] as int,
+    );
   }
 
-  Future<List<Movie>> searchMovies(
+  Future<MoviesPage> searchMovies(
     String query,
     String language,
     String mediaType,
+    int page,
   ) async {
     final response = await http.get(
       Uri.parse(
-        '$_baseUrl/search/$mediaType?api_key=$_apiKey&language=$language&query=${Uri.encodeQueryComponent(query)}',
+        '$_baseUrl/search/$mediaType?api_key=$_apiKey&language=$language&page=$page&query=${Uri.encodeQueryComponent(query)}',
       ),
     );
     if (response.statusCode != 200) {
@@ -43,9 +49,12 @@ class MovieApi {
     final data = jsonDecode(response.body);
     final List results = data['results'];
 
-    return results
-        .map((json) => Movie.fromJson(json, mediaType: mediaType))
-        .toList();
+    return (
+      movies: results
+          .map((json) => Movie.fromJson(json, mediaType: mediaType))
+          .toList(),
+      total: data['total_results'] as int,
+    );
   }
 
   Future<MediaDetails> getDetails(
@@ -65,9 +74,7 @@ class MovieApi {
 
   Future<List<Movie>> getCollection(int id, String language) async {
     final response = await http.get(
-      Uri.parse(
-        '$_baseUrl/collection/$id?api_key=$_apiKey&language=$language',
-      ),
+      Uri.parse('$_baseUrl/collection/$id?api_key=$_apiKey&language=$language'),
     );
     if (response.statusCode != 200) {
       throw Exception('Failed to fetch this movies collection');
@@ -79,18 +86,22 @@ class MovieApi {
     return movies;
   }
 
-    Future<List<Episode>> getSeason(int tvId, int seasonNumber, String language) async {
-      final response = await http.get(
-        Uri.parse(
-          '$_baseUrl/tv/$tvId/season/$seasonNumber?api_key=$_apiKey&language=$language',
-        ),
-      );
-      if (response.statusCode != 200) {
-        throw Exception('Failed to fetch episodes for this season');
-      }
-      final data = jsonDecode(response.body);
-      final List results = data['episodes'];
-      final episodes = results.map((json) => Episode.fromJson(json)).toList();
-      return episodes;
+  Future<List<Episode>> getSeason(
+    int tvId,
+    int seasonNumber,
+    String language,
+  ) async {
+    final response = await http.get(
+      Uri.parse(
+        '$_baseUrl/tv/$tvId/season/$seasonNumber?api_key=$_apiKey&language=$language',
+      ),
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to fetch episodes for this season');
     }
+    final data = jsonDecode(response.body);
+    final List results = data['episodes'];
+    final episodes = results.map((json) => Episode.fromJson(json)).toList();
+    return episodes;
+  }
 }

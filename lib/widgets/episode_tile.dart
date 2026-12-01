@@ -4,8 +4,6 @@ import '../theme/app_theme.dart';
 import '../utils/date_format.dart';
 import '../models/movie.dart';
 import '../models/part_mark.dart';
-import '../models/movie.dart';
-import '../models/part_mark.dart';
 import 'part_buttons.dart';
 
 class EpisodeTile extends StatelessWidget {

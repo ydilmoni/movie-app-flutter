@@ -17,12 +17,12 @@ final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(
   SearchQueryNotifier.new,
 );
 final movieApiProvider = Provider<MovieApi>((ref) => MovieApi());
-final moviesProvider = FutureProvider<List<Movie>>((ref) {
+final moviesPageProvider = FutureProvider.family<MoviesPage, int>((ref, page) {
   final query = ref.watch(searchQueryProvider);
   final api = ref.watch(movieApiProvider);
   final language = ref.watch(languageProvider);
   final movieType = ref.watch(mediaTypeProvider);
   return query.isEmpty
-      ? api.getPopularMovies(language, movieType)
-      : api.searchMovies(query, language, movieType);
+      ? api.getPopularMovies(language, movieType, page)
+      : api.searchMovies(query, language, movieType, page);
 });
