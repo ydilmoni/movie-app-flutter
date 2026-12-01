@@ -14,6 +14,8 @@ The grid adapts to the screen width (landscape):
 ## Features
 
 - Popular movies from [TMDB](https://www.themoviedb.org/)
+- Endless scrolling: the next 20 load in the background before you reach the end
+- Genres: a row of chips under the search field (hidden while searching), separate lists for movies and series
 - Search (press Enter; an empty search returns to popular)
 - Email + password login (Supabase Auth)
 - Three independent lists: Favorites, Watchlist, Watched. Mark a movie from its card, see each list in its own tab. Saved in a Supabase Postgres table with row-level security, so each user sees only their own marks, on any device
@@ -41,8 +43,8 @@ Service   services/movie_api.dart          MovieApi: HTTP + JSON -> Movie
 - **One class, three lists.** `MovieListNotifier` takes a list name, and `favoritesProvider`, `watchlistProvider` and `watchedProvider` are three instances of it.
 - **Optimistic saving.** A tap updates the screen at once, then saves to Supabase. If the save fails, the list reloads from the server.
 - **One table for everything.** Every mark is a row (`list`, `media_type`, `media_id`, `part`). `part` is empty for a whole movie, `s3` for a season, `s3e5` for an episode.
-- **Movies follow the search text and language.** `moviesProvider` watches `searchQueryProvider` and `languageProvider`, so a new search or language refetches by itself.
-- **Dependency injection.** `moviesProvider` does not create `MovieApi`. It gets it from `movieApiProvider`. In tests the provider is overridden with `FakeMovieApi`, so tests run without network and with known data.
+- **Movies follow the search text and language.** `moviesPageProvider` watches `searchQueryProvider` and `languageProvider`, so a new search or language refetches by itself.
+- **Dependency injection.** `moviesPageProvider` does not create `MovieApi`. It gets it from `movieApiProvider`. In tests the provider is overridden with `FakeMovieApi`, so tests run without network and with known data.
 
 ```dart
 final container = ProviderContainer(
@@ -74,7 +76,7 @@ final container = ProviderContainer(
 flutter test
 ```
 
-- `test/movies_provider_test.dart` checks that `moviesProvider` uses the injected API, with a fake that returns fixed movies.
+- `test/movies_provider_test.dart` checks that `moviesPageProvider` uses the injected API, with a fake that returns fixed movies.
 - `test/movie_model_test.dart` checks that `Movie.fromJson` reads TV fields (`name`).
 
 ## Project structure

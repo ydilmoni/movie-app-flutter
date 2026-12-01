@@ -43,11 +43,13 @@ Navigation: a bottom bar with four tabs (Home, Favorites, Watchlist, Watched). `
 
 | Provider | Type | Holds | Who reads it |
 |---|---|---|---|
-| `movieApiProvider` | `Provider<MovieApi>` | The API client | `moviesProvider` |
-| `searchQueryProvider` | `NotifierProvider<…, String>` | The search text (`setQuery`, trimmed) | `moviesProvider`; Home writes it |
-| `languageProvider` | `NotifierProvider<…, String>` | TMDB language, `he-IL` or `en-US` (`setLanguage`) | `moviesProvider`, `LanguageButton` |
-| `mediaTypeProvider` | `NotifierProvider<…, String>` | `movie` or `tv` (`toggleMediaType`). The value goes straight into the TMDB path (`/movie/popular`, `/tv/popular`). Set by the `Movies \| Series` buttons (`setMediaType`) | `moviesProvider`, Home |
-| `moviesProvider` | `FutureProvider<List<Movie>>` | Popular or search results in the chosen language and media type | Home (`.when`) |
+| `movieApiProvider` | `Provider<MovieApi>` | The API client | `moviesPageProvider` |
+| `searchQueryProvider` | `NotifierProvider<…, String>` | The search text (`setQuery`, trimmed) | `moviesPageProvider`; Home writes it |
+| `languageProvider` | `NotifierProvider<…, String>` | TMDB language, `he-IL` or `en-US` (`setLanguage`) | `moviesPageProvider`, `LanguageButton` |
+| `mediaTypeProvider` | `NotifierProvider<…, String>` | `movie` or `tv` (`toggleMediaType`). The value goes straight into the TMDB path (`/movie/popular`, `/tv/popular`). Set by the `Movies \| Series` buttons (`setMediaType`) | `moviesPageProvider`, Home |
+| `moviesPageProvider` | `FutureProvider.family<MoviesPage, int>` | One page (20 items + `total_results`) of search results, the chosen genre (`/discover`), or popular, in the chosen language and media type. The key is the page number, so each page is fetched once | `HomeScreen` (page 1 for the total), `PagedMovieCard` |
+| `selectedGenreProvider` | `NotifierProvider<…, int?>` | The chosen genre id, `null` = All (`select`). Resets when the media type changes, because movie and TV genre ids differ | `moviesPageProvider`, `GenreBar` |
+| `genresProvider` | `FutureProvider<List<Genre>>` | The genre list for the media type and language (`/genre/{type}/list`) | `GenreBar` |
 | `favoritesProvider`, `watchlistProvider`, `watchedProvider` | `NotifierProvider<MovieListNotifier, List<Movie>>` | Three independent lists of the same class, each with its own list name (`toggle`). `build` watches `userIdProvider` and loads the user's rows with `part = ''`. `toggle` updates the screen first, then saves; on a save error it reloads from the server | `MovieCard`, `MovieListScreen` |
 | `detailsProvider` | `FutureProvider.autoDispose.family<MediaDetails, Movie>` | Overview, genres, collection id, seasons, last air date and in-production flag of one movie / TV show (`/{mediaType}/{id}`) | `DetailsScreen` |
 | `collectionProvider` | `FutureProvider.autoDispose.family<List<Movie>, int>` | The movies of one collection, sorted by release date (`/collection/{id}`) | `CollectionRow` |
@@ -77,7 +79,7 @@ lib/
 │   ├── language_provider.dart    LanguageNotifier + languageProvider
 │   ├── media_type_provider.dart  MediaTypeNotifier + mediaTypeProvider (movie / tv)
 │   ├── details_provider.dart     detailsProvider, collectionProvider, seasonProvider
-│   └── search_provider.dart      searchQueryProvider, movieApiProvider, moviesProvider
+│   └── search_provider.dart      searchQueryProvider, movieApiProvider, moviesPageProvider, selectedGenreProvider, genresProvider
 ├── screens/
 │   ├── login_screen.dart         AuthGate (StreamBuilder on auth state) + LoginScreen (email, password, sign in / create account)
 │   ├── home_screen.dart          search field + Movies | Series buttons + MovieGrid
@@ -101,23 +103,35 @@ lib/
 test/
 ├── movie_model_test.dart         Movie.fromJson (TV fields)
 ├── movie_lists_provider_test.dart list toggles (needs a fake MarksRepository since the move to Supabase)
-└── movies_provider_test.dart     FakeMovieApi + moviesProvider test
+└── movies_provider_test.dart     FakeMovieApi + moviesPageProvider test
 ```
 
 ## 5. Data flow
 
 **Load / search**
 ```
-Home opens        → ref.watch(moviesProvider)
-                  → moviesProvider: query is '' → api.getPopularMovies()
+Home opens        → ref.watch(moviesPageProvider)
+                  → moviesPageProvider: query is '' → api.getPopularMovies()
 Enter in search   → ref.read(searchQueryProvider.notifier).setQuery(text)
-                  → searchQueryProvider changes → moviesProvider runs again
+                  → searchQueryProvider changes → moviesPageProvider runs again
                   → api.searchMovies(text, language)   (empty text → popular)
 Movies | Series  → ref.read(mediaTypeProvider.notifier).setMediaType('tv')
-                  → moviesProvider runs again: /tv/popular or /search/tv
+                  → moviesPageProvider runs again: /tv/popular or /search/tv
 Language menu     → ref.read(languageProvider.notifier).setLanguage('en-US')
-                  → moviesProvider runs again with the new language
-.when             → loading: spinner · error: message · data: MovieGrid
+                  → moviesPageProvider runs again with the new language
+Genre chip        → ref.read(selectedGenreProvider.notifier).select(35)
+                  → pages run again: /discover/{type}?with_genres=35
+                    (the chips are hidden while a search is active)
+```
+
+**Endless scrolling**
+```
+GridView.builder  → builds only the cells on screen; itemCount = total_results of page 1 (max 10,000, TMDB's 500-page limit)
+cell #47          → PagedMovieCard: page = 47 ~/ 20 + 1 = 3, place = 47 % 20 = 7
+                  → ref.watch(moviesPageProvider(3)) → spinner until it arrives
+cell 15 of a page → also watches the next page, so it loads before you reach it
+page failed       → ⟳ button → ref.invalidate(moviesPageProvider(page))
+grid key          → query + language + media type + genre: any change starts a new grid at the top
 ```
 
 **Favorites**
@@ -148,7 +162,7 @@ List items are compared with `Movie.isSame` (`id` + `mediaType`), not by object,
 
 `test/movies_provider_test.dart` builds a `ProviderContainer` with
 `movieApiProvider.overrideWithValue(FakeMovieApi())`.
-`FakeMovieApi implements MovieApi` and returns fixed movies, so the test runs the real `moviesProvider` code with no network and known data.
+`FakeMovieApi implements MovieApi` and returns fixed movies, so the test runs the real `moviesPageProvider` code with no network and known data.
 
 ```
 flutter test
@@ -173,7 +187,7 @@ flutter test
 ## 8. Errors
 
 - `MovieApi` throws `Exception` when `statusCode != 200`.
-- `moviesProvider` turns it into an error state, and Home shows `Error: …` instead of crashing.
+- `moviesPageProvider` turns it into an error state, and `PagedMovieCard` shows a ⟳ button that refetches that page.
 - No internet → same path (the request throws).
 
 ## 9. Run
@@ -187,4 +201,4 @@ Android APK: `flutter build apk --release --dart-define-from-file=env.json`
 
 ## 10. Not now
 
-UI translation (ARB files; RTL already follows `languageProvider`), Google sign-in, filter chips on the series screen, filtering the lists by movie/TV, genres, endless scrolling, a retry button. Titles in the lists keep the language they were saved in.
+UI translation (ARB files; RTL already follows `languageProvider`), Google sign-in, filter chips on the series screen, filtering the lists by movie/TV, several genres at once. Titles in the lists keep the language they were saved in.

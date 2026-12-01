@@ -7,6 +7,7 @@ import '../models/episode.dart';
 const _apiKey = String.fromEnvironment('TMDB_KEY');
 const _baseUrl = 'https://api.themoviedb.org/3';
 typedef MoviesPage = ({List<Movie> movies, int total});
+typedef Genre = ({int id, String name});
 
 class MovieApi {
   Future<MoviesPage> getPopularMovies(
@@ -103,5 +104,44 @@ class MovieApi {
     final List results = data['episodes'];
     final episodes = results.map((json) => Episode.fromJson(json)).toList();
     return episodes;
+  }
+
+    Future<List<Genre>> getGenres(String mediaType, String language) async {
+    final response = await http.get(
+      Uri.parse(
+        '$_baseUrl/genre/$mediaType/list?api_key=$_apiKey&language=$language',
+      ),
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to fetch genres');
+    }
+    final List genres = jsonDecode(response.body)['genres'];
+    return genres
+        .map((g) => (id: g['id'] as int, name: g['name'] as String))
+        .toList();
+  }
+
+  Future<MoviesPage> discoverByGenre(
+    int genreId,
+    String language,
+    String mediaType,
+    int page,
+  ) async {
+    final response = await http.get(
+      Uri.parse(
+        '$_baseUrl/discover/$mediaType?api_key=$_apiKey&language=$language&page=$page&with_genres=$genreId&sort_by=popularity.desc',
+      ),
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to fetch movies by genre');
+    }
+    final data = jsonDecode(response.body);
+    final List results = data['results'];
+    return (
+      movies: results
+          .map((json) => Movie.fromJson(json, mediaType: mediaType))
+          .toList(),
+      total: data['total_results'] as int,
+    );
   }
 }

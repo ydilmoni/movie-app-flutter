@@ -16,13 +16,40 @@ class SearchQueryNotifier extends Notifier<String> {
 final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(
   SearchQueryNotifier.new,
 );
+
+class SelectedGenreNotifier extends Notifier<int?> {
+  @override
+  int? build() {
+    ref.watch(mediaTypeProvider);
+    return null;
+  }
+
+  void select(int? genreId) => state = genreId;
+}
+
+final selectedGenreProvider = NotifierProvider<SelectedGenreNotifier, int?>(
+  SelectedGenreNotifier.new,
+);
+
 final movieApiProvider = Provider<MovieApi>((ref) => MovieApi());
 final moviesPageProvider = FutureProvider.family<MoviesPage, int>((ref, page) {
   final query = ref.watch(searchQueryProvider);
   final api = ref.watch(movieApiProvider);
   final language = ref.watch(languageProvider);
   final movieType = ref.watch(mediaTypeProvider);
-  return query.isEmpty
-      ? api.getPopularMovies(language, movieType, page)
-      : api.searchMovies(query, language, movieType, page);
+  final genreId = ref.watch(selectedGenreProvider);
+  if (query.isNotEmpty) {
+    return api.searchMovies(query, language, movieType, page);
+  }
+  if (genreId != null) {
+    return api.discoverByGenre(genreId, language, movieType, page);
+  }
+  return api.getPopularMovies(language, movieType, page);
+});
+
+final genresProvider = FutureProvider<List<Genre>>((ref) {
+  final api = ref.watch(movieApiProvider);
+  final language = ref.watch(languageProvider);
+  final movieType = ref.watch(mediaTypeProvider);
+  return api.getGenres(movieType, language);
 });

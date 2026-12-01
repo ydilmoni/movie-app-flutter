@@ -14,6 +14,7 @@ class HomeScreen extends ConsumerWidget {
     final language = ref.watch(languageProvider);
     final mediaType = ref.watch(mediaTypeProvider);
     final query = ref.watch(searchQueryProvider);
+    final genreId = ref.watch(selectedGenreProvider);    
     final total = ref.watch(moviesPageProvider(1)).value?.total;
     return Column(
       children: [
@@ -42,10 +43,10 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
         ),
+        if (query.isEmpty) const GenreBar(),
         Expanded(
           child: GridView.builder(
-            key: ValueKey('$query $language $mediaType'),
-            itemCount: total == null ? null : min(total, maxResults),
+            key: ValueKey('$query $language $mediaType $genreId'),            itemCount: total == null ? null : min(total, maxResults),
             padding: const EdgeInsets.all(12),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 200,
@@ -88,5 +89,39 @@ class PagedMovieCard extends ConsumerWidget {
     }
     if (indexInPage >= movies.length) return const SizedBox.shrink();
     return MovieCard(movie: movies[indexInPage]);
+  }
+}
+
+class GenreBar extends ConsumerWidget {
+  const GenreBar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final genres = ref.watch(genresProvider).value ?? [];
+    final selected = ref.watch(selectedGenreProvider);
+    final notifier = ref.read(selectedGenreProvider.notifier);
+    return SizedBox(
+      height: 48,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        children: [
+          ChoiceChip(
+            label: const Text('All'),
+            selected: selected == null,
+            onSelected: (_) => notifier.select(null),
+          ),
+          for (final genre in genres)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: ChoiceChip(
+                label: Text(genre.name),
+                selected: selected == genre.id,
+                onSelected: (_) => notifier.select(genre.id),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
