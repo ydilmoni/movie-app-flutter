@@ -22,6 +22,7 @@ The grid adapts to the screen width (landscape):
 - Series tracking: mark single episodes or a whole season. A season shows `4/22` watched, and its ✓ is computed from the episodes. Opening a series from a list shows only the marked seasons and episodes (with a Show all toggle)
 - Movies and TV series: `Movies | Series` buttons next to the search field. A movie and a series with the same TMDB id are kept apart in the lists
 - Details screen: tap a poster to see genres and overview. A movie that is part of a collection shows the other parts in release order. A TV show shows its years (`1989–Today`), season tiles, and the episodes of the chosen season. Phone and wide layouts
+- Quick look: long-press a poster for a pop-up with the full title, poster, overview and the three list buttons. Tap the pop-up to open the details screen
 - Hebrew / English: a 🌐 menu in the top bar switches the TMDB language, and the whole app switches to right-to-left in Hebrew
 - Loading and error states
 - Dark theme with a single accent color ([DESIGN_SYSTEM.md](DESIGN_SYSTEM.md))

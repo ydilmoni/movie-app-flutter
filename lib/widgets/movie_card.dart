@@ -8,6 +8,7 @@ import '../screens/details_screen.dart';
 import '../providers/part_marks_provider.dart';
 import '../models/part_mark.dart';
 import '../providers/details_provider.dart';
+import 'movie_peek.dart';
 
 class MovieCard extends ConsumerWidget {
   final Movie movie;
@@ -64,6 +65,9 @@ class MovieCard extends ConsumerWidget {
                             DetailsScreen(movie: movie, filterBy: filterBy),
                       ),
                     ),
+                    onLongPress: () => showDialog(
+                      context: context,
+                      builder: (context) => MoviePeek(movie: movie, filterBy: filterBy),                    ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(AppRadius.poster),
                       child: movie.posterUrl == null

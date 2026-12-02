@@ -91,6 +91,7 @@ lib/
 ├── widgets/
 │   ├── movie_grid.dart           GridView.extent shared by both screens
 │   ├── movie_card.dart           poster, heart, title, year
+│   ├── movie_peek.dart           long-press pop-up: poster, title, overview, list buttons; tap opens details
 │   ├── language_button.dart      🌐 menu in the top bar (Hebrew / English)
 │   ├── collection_row.dart       horizontal row of MovieCards for a collection
 │   ├── list_buttons.dart         favorite / watched / watchlist toggles on the details screen
