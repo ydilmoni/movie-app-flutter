@@ -36,6 +36,7 @@ class AppSizes {
 
 final appTheme = ThemeData(
   useMaterial3: true,
+  fontFamily: 'Rubik',
   scaffoldBackgroundColor: AppColors.background,
   colorScheme: const ColorScheme.dark(
     primary: AppColors.accent,

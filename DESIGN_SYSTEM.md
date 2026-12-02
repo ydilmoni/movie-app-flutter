@@ -24,7 +24,7 @@ Use the token name in code (`AppColors.accent`), never a raw hex.
 
 ## 3. Typography
 
-Default Material font and sizes (Roboto). No custom text styles yet.
+Rubik (bundled in `assets/fonts`: Regular, Medium 500, Bold 700), set once with `fontFamily` in `appTheme`. It covers Hebrew and English, so Flutter web does not wait for a downloaded fallback font. Material default sizes, no custom text styles yet.
 - Movie title: default size, 1 line, ellipsis.
 - Year: default size, `textSecondary`.
 
@@ -88,4 +88,4 @@ All in `lib/theme/app_theme.dart`. Widgets never write a raw number for spacing,
 
 ## 7. Not now
 
-Light mode, animations, custom fonts, text style tokens, an error icon + "Try again" button, a "No movies found" message, a search icon in the field, a hero banner.
+Light mode, animations, text style tokens, an error icon + "Try again" button, a "No movies found" message, a search icon in the field, a hero banner.
