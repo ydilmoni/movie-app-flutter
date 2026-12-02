@@ -49,11 +49,11 @@ class DetailsScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (loaded != null && loaded.collectionId != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           CollectionRow(collectionId: loaded.collectionId!),
         ],
         if (loaded != null && loaded.seasons.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           SeasonsSection(
             series: movie,
             seasons: loaded.seasons,
@@ -69,14 +69,14 @@ class DetailsScreen extends ConsumerWidget {
         builder: (context, constraints) {
           final isWide = constraints.maxWidth > wideBreakpoint; // (D)
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             children: isWide
                 ? [
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _poster(220),
-                        const SizedBox(width: 24),
+                        const SizedBox(width: AppSpacing.xl),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,7 +95,7 @@ class DetailsScreen extends ConsumerWidget {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: AppSpacing.lg),
                               overview,
                             ],
                           ),
@@ -106,20 +106,20 @@ class DetailsScreen extends ConsumerWidget {
                   ]
                 : [
                     title,
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _poster(130),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               yearText,
-                              const SizedBox(height: 4),
+                              const SizedBox(height: AppSpacing.xs),
                               genres,
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.sm),
                               ListButtons(
                                 movie: movie,
                                 seasons: loaded?.seasons,
@@ -129,7 +129,7 @@ class DetailsScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     overview,
                     extras,
                   ],
@@ -146,7 +146,7 @@ class DetailsScreen extends ConsumerWidget {
       child: movie.posterUrl == null
           ? null
           : ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               child: Image.network(movie.posterUrl!),
             ),
     );

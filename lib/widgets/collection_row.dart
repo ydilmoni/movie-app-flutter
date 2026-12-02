@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/details_provider.dart';
 import 'movie_card.dart';
@@ -20,7 +21,7 @@ class CollectionRow extends ConsumerWidget {
         child: ListView.separated(
           scrollDirection: Axis.horizontal,                                // (D)
           itemCount: movies.length,
-          separatorBuilder: (context, index) => const SizedBox(width: 8),
+          separatorBuilder: (context, index) => const SizedBox(width: AppSpacing.sm),
           itemBuilder: (context, index) => SizedBox(
             width: 140,
             child: MovieCard(movie: movies[index]),                        // (E)

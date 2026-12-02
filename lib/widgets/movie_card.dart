@@ -39,7 +39,7 @@ class MovieCard extends ConsumerWidget {
         ? movie.releaseDate.substring(0, 4)
         : '';
     return Container(
-      padding: const EdgeInsets.all(2), // רווח בין הגבול לתוכן
+      padding: const EdgeInsets.all(AppSpacing.xxs), // רווח בין הגבול לתוכן
       decoration: BoxDecoration(
         border: Border.all(
           color: isFavorite
@@ -47,7 +47,7 @@ class MovieCard extends ConsumerWidget {
               : AppColors.surfaceHigh, // ירוק למועדף, אפור לשאר
           width: 1,
         ),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -65,7 +65,7 @@ class MovieCard extends ConsumerWidget {
                       ),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(AppRadius.poster),
                       child: movie.posterUrl == null
                           ? Container(
                               color: AppColors.surfaceHigh,
@@ -119,7 +119,7 @@ class MovieCard extends ConsumerWidget {
                 CrossAxisAlignment.start, // ← חדש: ילדים צמודים למעלה
             children: [
               IconButton(
-                iconSize: 32, // גדול: בערך בגובה 3 השורות
+                iconSize: AppSizes.iconLg, // גדול: בערך בגובה 3 השורות
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
                 icon: Icon(
@@ -132,7 +132,7 @@ class MovieCard extends ConsumerWidget {
                 onPressed: () =>
                     ref.read(favoritesProvider.notifier).toggle(movie),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment:
@@ -179,8 +179,8 @@ class _PosterButton extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: IconButton(
-        iconSize: 22,
-        padding: const EdgeInsets.all(4),
+        iconSize: AppSizes.iconMd,
+        padding: const EdgeInsets.all(AppSpacing.xs),
         constraints: const BoxConstraints(),
         tooltip: tooltip,
         icon: Icon(icon, color: isSelected ? AppColors.accent : Colors.white70),

@@ -13,7 +13,7 @@ class SeasonTile extends ConsumerWidget {
   final Season season;
   final VoidCallback onTap;
   final bool isSelected;
-  static const width = 130.0;
+  static const width = 3 * AppSizes.minTap + 2 * AppSpacing.sm; // 3 buttons + padding
 
   const SeasonTile({
     super.key,
@@ -36,19 +36,19 @@ class SeasonTile extends ConsumerWidget {
       // (B)
       color: AppColors.surfaceHigh,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         side: isSelected
             ? const BorderSide(color: AppColors.accent, width: 2)
             : BorderSide.none,
       ),
       child: InkWell(
         // (C)
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: onTap,
         child: SizedBox(
           width: width,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -63,7 +63,7 @@ class SeasonTile extends ConsumerWidget {
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpacing.sm),
                     Flexible(
                       // (B)
                       child: Text(
@@ -72,18 +72,18 @@ class SeasonTile extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.textSecondary,
-                          fontSize: 12,
+                          fontSize: AppSizes.textSmall,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   formatDate(season.airDate),
                   style: const TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: AppSizes.textSmall,
                   ),
                 ),
                 PartButtons(

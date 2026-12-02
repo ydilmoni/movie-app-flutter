@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/language_provider.dart';
@@ -20,12 +21,12 @@ class LanguageButton extends ConsumerWidget {
         PopupMenuItem(value: 'en-US', child: Text('English')),
       ],
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.language),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.sm),
             Text(language == 'he-IL' ? 'HE' : 'EN'),
           ],
         ),

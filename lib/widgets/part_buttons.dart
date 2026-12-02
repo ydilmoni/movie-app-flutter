@@ -73,9 +73,9 @@ class PartButtons extends ConsumerWidget {
 
   Widget _icon(IconData icon, bool isOn, VoidCallback onPressed) {
     return IconButton(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(AppSpacing.xs),
       constraints: const BoxConstraints(),
-      iconSize: 18,
+      iconSize: AppSizes.iconSm,
       icon: Icon(
         icon,
         color: isOn ? AppColors.accent : AppColors.textSecondary,

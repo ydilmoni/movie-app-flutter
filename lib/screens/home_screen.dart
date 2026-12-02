@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:movie_app/providers/language_provider.dart';
 import '../providers/search_provider.dart';
@@ -51,12 +52,12 @@ class HomeScreen extends ConsumerWidget {
           child: GridView.builder(
             key: ValueKey('$query $language $mediaType $genreId'),
             itemCount: total == null ? null : min(total, maxResults),
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 200,
               childAspectRatio: 0.58,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
+              mainAxisSpacing: AppSpacing.sm,
+              crossAxisSpacing: AppSpacing.sm,
             ),
             itemBuilder: (context, index) => PagedMovieCard(index: index),
           ),
@@ -109,7 +110,7 @@ class GenreBar extends ConsumerWidget {
       height: 48,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         children: [
           ChoiceChip(
             label: Text(l10n.all),
@@ -118,7 +119,7 @@ class GenreBar extends ConsumerWidget {
           ),
           for (final genre in genres)
             Padding(
-              padding: const EdgeInsetsDirectional.only(start: 8),
+              padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm),
               child: ChoiceChip(
                 label: Text(genre.name),
                 selected: selected == genre.id,

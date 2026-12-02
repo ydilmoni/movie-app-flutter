@@ -30,15 +30,21 @@ Default Material font and sizes (Roboto). No custom text styles yet.
 
 ## 4. Spacing and shape
 
-| Name | Value | Use |
-|---|---|---|
-| gap | 8 | Between grid items |
-| page padding | 12 | Grid edges |
-| poster radius | 6 | Posters |
-| card radius | 8 | Card border |
-| pill radius | 24 | Search field |
+All in `lib/theme/app_theme.dart`. Widgets never write a raw number for spacing, radius or icon size.
 
-These values are written directly in the widgets. Only colors are tokens in code (`AppColors`).
+| Token | Value | Use |
+|---|---|---|
+| `AppSpacing.xxs` | 2 | Card border to poster |
+| `AppSpacing.xs` | 4 | Tight gaps (title to date, small button padding) |
+| `AppSpacing.sm` | 8 | Grid gap, tile gap, icon to text |
+| `AppSpacing.md` | 12 | Grid edges, tile padding |
+| `AppSpacing.lg` | 16 | Between sections, page padding |
+| `AppSpacing.xl` | 24 | Big separations |
+| `AppRadius.card` | 8 | Cards and tiles |
+| `AppRadius.poster` | 6 | Poster inside a card (`card - xxs`, so the corners stay parallel) |
+| `AppRadius.pill` | 24 | Search field |
+| `AppSizes.iconSm / iconMd / iconLg` | 18 / 22 / 32 | Season-episode buttons / poster buttons / heart |
+| `AppSizes.textSmall` | 12 | Small labels (`22 ep`) |
 
 ## 5. Components
 
@@ -82,4 +88,4 @@ These values are written directly in the widgets. Only colors are tokens in code
 
 ## 7. Not now
 
-Light mode, animations, custom fonts (e.g. `google_fonts` with Figtree), text style and spacing tokens in code, an error icon + "Try again" button, a "No movies found" message, a search icon in the field, a hero banner.
+Light mode, animations, custom fonts, text style tokens, an error icon + "Try again" button, a "No movies found" message, a search icon in the field, a hero banner.

@@ -29,7 +29,7 @@ class SeasonsSection extends ConsumerStatefulWidget {
 }
 
 class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
-  static const gap = 8.0;
+  static const gap = AppSpacing.sm;
   bool showAll = false;
   bool showUnmarked = false;
   int? selectedNumber; // (B)
@@ -80,7 +80,7 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
               ),
             if (selectedNumber != null) ...[
               // (D)
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               _buildEpisodes(selectedNumber!),
             ],
           ],
@@ -144,7 +144,7 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
                 range,
                 style: const TextStyle(color: AppColors.textSecondary),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
             ],
             Wrap(
               spacing: gap,

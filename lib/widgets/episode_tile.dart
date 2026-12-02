@@ -5,12 +5,13 @@ import '../utils/date_format.dart';
 import '../models/movie.dart';
 import '../models/part_mark.dart';
 import 'part_buttons.dart';
+import 'season_tile.dart';
 
 class EpisodeTile extends StatelessWidget {
   final Movie series;
   final int seasonNumber;
   final Episode episode;
-  static const width = 180.0;
+  static const width = SeasonTile.width; // same size as a season, 2 per row on a phone
 
   const EpisodeTile({
     super.key,
@@ -24,10 +25,10 @@ class EpisodeTile extends StatelessWidget {
     return Container(
       // (A)
       width: width,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.surfaceHigh,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,7 +39,7 @@ class EpisodeTile extends StatelessWidget {
                 '${episode.number}',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.sm),
               Flexible(
                 child: Text(
                   episode.name,
@@ -48,12 +49,12 @@ class EpisodeTile extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             formatDate(episode.airDate),
             style: const TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 12,
+              fontSize: AppSizes.textSmall,
             ),
           ),
           PartButtons(
