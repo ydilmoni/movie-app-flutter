@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../models/movie.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,7 @@ class MovieCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final favorites = ref.watch(favoritesProvider);
     final isFavorite = favorites.any((m) => m.isSame(movie));
     final watchlist = ref.watch(watchlistProvider);
@@ -84,7 +86,7 @@ class MovieCard extends ConsumerWidget {
                         ? Icons.bookmark
                         : Icons.bookmark_border,
                     isSelected: isInWatchlist,
-                    tooltip: 'Want to watch',
+                    tooltip: l10n.wantToWatch,
                     onPressed: () =>
                         ref.read(watchlistProvider.notifier).toggle(movie),
                   ),
@@ -97,7 +99,7 @@ class MovieCard extends ConsumerWidget {
                         ? Icons.check_circle
                         : Icons.check_circle_outline,
                     isSelected: isItWatched,
-                    tooltip: 'Already seen',
+                    tooltip: l10n.alreadySeen,
                     onPressed: () {
                       if (!isTv) {
                         ref.read(watchedProvider.notifier).toggle(movie);
@@ -126,7 +128,7 @@ class MovieCard extends ConsumerWidget {
                       ? AppColors.accent
                       : AppColors.textSecondary,
                 ),
-                tooltip: 'Add to favorites',
+                tooltip: l10n.addToFavorites,
                 onPressed: () =>
                     ref.read(favoritesProvider.notifier).toggle(movie),
               ),

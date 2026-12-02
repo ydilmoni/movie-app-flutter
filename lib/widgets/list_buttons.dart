@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/movie.dart';
 import '../providers/movie_lists_provider.dart';
@@ -15,6 +16,7 @@ class ListButtons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       mainAxisSize: MainAxisSize.min, // (A)
       children: [
@@ -23,23 +25,23 @@ class ListButtons extends ConsumerWidget {
           favoritesProvider,
           Icons.favorite,
           Icons.favorite_border,
-          'Add to favorites',
+          l10n.addToFavorites,
         ),
         movie.mediaType == 'tv'
-            ? _seriesWatchButton(ref)
+            ? _seriesWatchButton(ref, l10n.alreadySeen)
             : _button(
                 ref,
                 watchedProvider,
                 Icons.check_circle,
                 Icons.check_circle_outline,
-                'Already seen',
+                l10n.alreadySeen,
               ),
         _button(
           ref,
           watchlistProvider,
           Icons.bookmark,
           Icons.bookmark_border,
-          'Want to watch',
+          l10n.wantToWatch,
         ),
       ],
     );
@@ -64,13 +66,13 @@ class ListButtons extends ConsumerWidget {
     );
   }
 
-  Widget _seriesWatchButton(WidgetRef ref) {
+  Widget _seriesWatchButton(WidgetRef ref, String tooltip) {
     final marks = allEpisodes(movie, seasons ?? []);
     final watched = ref.watch(watchedPartsProvider);
     final count = marks.where((m) => watched.any((w) => w.isSame(m))).length;
     final isAll = marks.isNotEmpty && count == marks.length;
     return IconButton(
-      tooltip: 'Already seen',
+      tooltip: tooltip,
       icon: Icon(
         isAll ? Icons.check_circle : Icons.check_circle_outline,
         color: isAll ? AppColors.accent : AppColors.textSecondary,

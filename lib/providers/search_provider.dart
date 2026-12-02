@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/movie.dart';
 import '../services/movie_api.dart';
 import 'language_provider.dart';
 import 'media_type_provider.dart';

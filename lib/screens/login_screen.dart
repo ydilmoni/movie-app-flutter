@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthGate extends StatelessWidget {
@@ -61,6 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: Center(
         child: ConstrainedBox(
@@ -73,13 +75,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextField(
                   controller: emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: InputDecoration(labelText: l10n.email),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: passwordController,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Password'),
+                  decoration: InputDecoration(labelText: l10n.password),
                 ),
                 const SizedBox(height: 24),
                 if (isLoading)
@@ -87,11 +89,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 else ...[
                   FilledButton(
                     onPressed: () => _submit(isSignUp: false),
-                    child: const Text('Sign in'),
+                    child: Text(l10n.signIn),
                   ),
                   TextButton(
                     onPressed: () => _submit(isSignUp: true),
-                    child: const Text('Create account'),
+                    child: Text(l10n.createAccount),
                   ),
                 ],
               ],

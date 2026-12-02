@@ -2,19 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:movie_app/providers/language_provider.dart';
 import '../providers/search_provider.dart';
-import '../widgets/movie_grid.dart';
 import '../providers/media_type_provider.dart';
 import '../widgets/movie_card.dart';
 import 'dart:math';
+import '../l10n/app_localizations.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final language = ref.watch(languageProvider);
     final mediaType = ref.watch(mediaTypeProvider);
     final query = ref.watch(searchQueryProvider);
-    final genreId = ref.watch(selectedGenreProvider);    
+    final genreId = ref.watch(selectedGenreProvider);
     final total = ref.watch(moviesPageProvider(1)).value?.total;
     return Column(
       children: [
@@ -22,7 +23,9 @@ class HomeScreen extends ConsumerWidget {
           children: [
             Expanded(
               child: TextField(
-                decoration: const InputDecoration(hintText: 'Search movies...'),
+                decoration: InputDecoration(
+                  hintText: mediaType == 'tv' ? l10n.searchSeries : l10n.searchMovies,
+                ),
                 onSubmitted: (String userSearchInput) {
                   ref
                       .read(searchQueryProvider.notifier)
@@ -31,9 +34,9 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'movie', label: Text('Movies')),
-                ButtonSegment(value: 'tv', label: Text('Series')),
+              segments: [
+                ButtonSegment(value: 'movie', label: Text(l10n.movies)),
+                ButtonSegment(value: 'tv', label: Text(l10n.series)),
               ],
               selected: {mediaType},
               onSelectionChanged: (selection) => ref
@@ -46,7 +49,8 @@ class HomeScreen extends ConsumerWidget {
         if (query.isEmpty) const GenreBar(),
         Expanded(
           child: GridView.builder(
-            key: ValueKey('$query $language $mediaType $genreId'),            itemCount: total == null ? null : min(total, maxResults),
+            key: ValueKey('$query $language $mediaType $genreId'),
+            itemCount: total == null ? null : min(total, maxResults),
             padding: const EdgeInsets.all(12),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 200,
@@ -97,6 +101,7 @@ class GenreBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final genres = ref.watch(genresProvider).value ?? [];
     final selected = ref.watch(selectedGenreProvider);
     final notifier = ref.read(selectedGenreProvider.notifier);
@@ -107,7 +112,7 @@ class GenreBar extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         children: [
           ChoiceChip(
-            label: const Text('All'),
+            label: Text(l10n.all),
             selected: selected == null,
             onSelected: (_) => notifier.select(null),
           ),

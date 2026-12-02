@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/media_details.dart';
 import '../providers/details_provider.dart';
@@ -35,6 +36,7 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final seasons = _filteredSeasons();
     final canFilter = _marks() != null;
     return LayoutBuilder(
@@ -55,7 +57,7 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
                 icon: Icon(
                   showUnmarked ? Icons.filter_alt : Icons.filter_alt_off,
                 ),
-                label: Text(showUnmarked ? 'Only marked' : 'Show all'),
+                label: Text(showUnmarked ? l10n.onlyMarked : l10n.showAll),
               ),
             Wrap(
               spacing: gap,
@@ -74,7 +76,7 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
               TextButton.icon(
                 onPressed: () => setState(() => showAll = !showAll),
                 icon: Icon(showAll ? Icons.expand_less : Icons.expand_more),
-                label: Text(showAll ? 'Show less' : 'See more'),
+                label: Text(showAll ? l10n.showLess : l10n.seeMore),
               ),
             if (selectedNumber != null) ...[
               // (D)

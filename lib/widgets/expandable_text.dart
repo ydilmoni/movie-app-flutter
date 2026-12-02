@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 
 class ExpandableText extends StatefulWidget {
   final String text;
@@ -15,6 +16,7 @@ class _ExpandableTextState extends State<ExpandableText> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return LayoutBuilder(
       builder: (context, constraints) {
         final painter = TextPainter(                                     // (B)
@@ -36,7 +38,7 @@ class _ExpandableTextState extends State<ExpandableText> {
               TextButton(
                 style: TextButton.styleFrom(padding: EdgeInsets.zero),
                 onPressed: () => setState(() => isExpanded = !isExpanded),
-                child: Text(isExpanded ? 'Less' : 'More'),
+                child: Text(isExpanded ? l10n.less : l10n.more),
               ),
           ],
         );

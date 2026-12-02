@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/language_provider.dart';
 
@@ -11,11 +12,11 @@ class LanguageButton extends ConsumerWidget {
 
     return PopupMenuButton<String>(
       
-      tooltip: 'Language',
+      tooltip: AppLocalizations.of(context)!.language,
       initialValue: language,
       onSelected: (value) => ref.read(languageProvider.notifier).setLanguage(value),
       itemBuilder: (context) => const [
-        PopupMenuItem(value: 'he-IL', child: Text('Hebrew')),
+        PopupMenuItem(value: 'he-IL', child: Text('עברית')),
         PopupMenuItem(value: 'en-US', child: Text('English')),
       ],
       child: Padding(

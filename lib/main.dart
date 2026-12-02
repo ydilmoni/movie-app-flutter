@@ -6,10 +6,10 @@ import 'providers/movie_lists_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'widgets/language_button.dart';
 import 'providers/language_provider.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'providers/part_marks_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/login_screen.dart';
+import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
   // main שמותר לו לחכות
@@ -34,39 +34,41 @@ class _MainAppState extends ConsumerState<MainApp> {
   @override
   Widget build(BuildContext context) {
     final language = ref.watch(languageProvider);
+    final locale = language == 'he-IL' ? const Locale('he') : const Locale('en');
+    final l10n = lookupAppLocalizations(locale);
     final screens = [
       const HomeScreen(), // 0
       MovieListScreen(
         provider: favoritesProvider,
         partsProvider: favoritePartsProvider,
-        emptyMessage: 'No favorites yet.',
+        emptyMessage: l10n.noFavorites,
       ),
       MovieListScreen(
         provider: watchlistProvider,
         partsProvider: watchlistPartsProvider,
-        emptyMessage: 'Nothing to watch yet.',
+        emptyMessage: l10n.nothingToWatch,
       ),
       MovieListScreen(
         provider: watchedProvider,
         partsProvider: watchedPartsProvider,
-        emptyMessage: 'Nothing watched yet.',
+        emptyMessage: l10n.nothingWatched,
       ),
     ];
     return MaterialApp(
       debugShowCheckedModeBanner: false, // בלי הסרט האדום DEBUG
       theme: appTheme,
       locale: language == 'he-IL' ? const Locale('he') : const Locale('en'),
-      supportedLocales: const [Locale('he'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: AuthGate(
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Movie App'),
+            title: Text(l10n.appTitle),
             actions: [
               const LanguageButton(),
               IconButton(
                 icon: const Icon(Icons.logout),
-                tooltip: 'Sign out',
+                tooltip: l10n.signOut,
                 onPressed: () => Supabase.instance.client.auth.signOut(),
               ),
             ],
@@ -80,19 +82,19 @@ class _MainAppState extends ConsumerState<MainApp> {
                 currentTab = index;
               });
             },
-            items: const [
-              BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+            items: [
+              BottomNavigationBarItem(icon: Icon(Icons.home), label: l10n.home),
               BottomNavigationBarItem(
                 icon: Icon(Icons.favorite),
-                label: 'Favorites',
+                label: l10n.favorites,
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.bookmark),
-                label: 'Watchlist',
+                label: l10n.watchlist,
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.check_circle),
-                label: 'Watched',
+                label: l10n.watched,
               ),
             ],
           ),
