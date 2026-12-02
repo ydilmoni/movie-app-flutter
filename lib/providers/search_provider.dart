@@ -32,14 +32,11 @@ final selectedGenreProvider = NotifierProvider<SelectedGenreNotifier, int?>(
 
 final movieApiProvider = Provider<MovieApi>((ref) => MovieApi());
 final moviesPageProvider = FutureProvider.family<MoviesPage, int>((ref, page) {
-  final query = ref.watch(searchQueryProvider);
   final api = ref.watch(movieApiProvider);
   final language = ref.watch(languageProvider);
   final movieType = ref.watch(mediaTypeProvider);
   final genreId = ref.watch(selectedGenreProvider);
-  if (query.isNotEmpty) {
-    return api.searchMovies(query, language, movieType, page);
-  }
+
   if (genreId != null) {
     return api.discoverByGenre(genreId, language, movieType, page);
   }
@@ -51,4 +48,12 @@ final genresProvider = FutureProvider<List<Genre>>((ref) {
   final language = ref.watch(languageProvider);
   final movieType = ref.watch(mediaTypeProvider);
   return api.getGenres(movieType, language);
+});
+
+final searchPageProvider = FutureProvider.family<MoviesPage, int>((ref, page) {
+  final query = ref.watch(searchQueryProvider);
+  final api = ref.watch(movieApiProvider);
+  final language = ref.watch(languageProvider);
+  final movieType = ref.watch(mediaTypeProvider);
+  return api.searchMovies(query, language, movieType, page);
 });

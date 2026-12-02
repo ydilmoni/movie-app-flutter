@@ -1,68 +1,78 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:movie_app/providers/language_provider.dart';
 import '../providers/search_provider.dart';
 import '../providers/media_type_provider.dart';
 import '../widgets/movie_card.dart';
 import 'dart:math';
 import '../l10n/app_localizations.dart';
+import '../services/movie_api.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
     final language = ref.watch(languageProvider);
     final mediaType = ref.watch(mediaTypeProvider);
-    final query = ref.watch(searchQueryProvider);
     final genreId = ref.watch(selectedGenreProvider);
-    final total = ref.watch(moviesPageProvider(1)).value?.total;
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: mediaType == 'tv' ? l10n.searchSeries : l10n.searchMovies,
-                ),
-                onSubmitted: (String userSearchInput) {
-                  ref
-                      .read(searchQueryProvider.notifier)
-                      .setQuery(userSearchInput);
-                },
-              ),
-            ),
-            SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'movie', label: Text(l10n.movies)),
-                ButtonSegment(value: 'tv', label: Text(l10n.series)),
-              ],
-              selected: {mediaType},
-              onSelectionChanged: (selection) => ref
-                  .read(mediaTypeProvider.notifier)
-                  .setMediaType(selection.first),
-              showSelectedIcon: false,
-            ),
-          ],
+        const Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: MediaTypeToggle(),
         ),
-        if (query.isEmpty) const GenreBar(),
+        const GenreBar(),
         Expanded(
-          child: GridView.builder(
-            key: ValueKey('$query $language $mediaType $genreId'),
-            itemCount: total == null ? null : min(total, maxResults),
-            padding: const EdgeInsets.all(AppSpacing.md),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 200,
-              childAspectRatio: 0.58,
-              mainAxisSpacing: AppSpacing.sm,
-              crossAxisSpacing: AppSpacing.sm,
-            ),
-            itemBuilder: (context, index) => PagedMovieCard(index: index),
+          child: PagedGrid(
+            key: ValueKey('$language $mediaType $genreId'),
+            pageProvider: moviesPageProvider,
           ),
         ),
       ],
+    );
+  }
+}
+
+class MediaTypeToggle extends ConsumerWidget {
+  const MediaTypeToggle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final mediaType = ref.watch(mediaTypeProvider);
+    return SegmentedButton<String>(
+      segments: [
+        ButtonSegment(value: 'movie', label: Text(l10n.movies)),
+        ButtonSegment(value: 'tv', label: Text(l10n.series)),
+      ],
+      selected: {mediaType},
+      onSelectionChanged: (selection) =>
+          ref.read(mediaTypeProvider.notifier).setMediaType(selection.first),
+      showSelectedIcon: false,
+    );
+  }
+}
+
+class PagedGrid extends ConsumerWidget {
+  final FutureProviderFamily<MoviesPage, int> pageProvider;
+  const PagedGrid({super.key, required this.pageProvider});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final total = ref.watch(pageProvider(1)).value?.total;
+    return GridView.builder(
+      itemCount: total == null ? null : min(total, maxResults),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 200,
+        childAspectRatio: 0.58,
+        mainAxisSpacing: AppSpacing.sm,
+        crossAxisSpacing: AppSpacing.sm,
+      ),
+      itemBuilder: (context, index) =>
+          PagedMovieCard(index: index, pageProvider: pageProvider),
     );
   }
 }
@@ -72,19 +82,24 @@ const maxResults = 10000;
 
 class PagedMovieCard extends ConsumerWidget {
   final int index;
-  const PagedMovieCard({super.key, required this.index});
+  final FutureProviderFamily<MoviesPage, int> pageProvider;
+  const PagedMovieCard({
+    super.key,
+    required this.index,
+    required this.pageProvider,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final page = index ~/ pageSize + 1;
     final indexInPage = index % pageSize;
-    if (indexInPage == 15) ref.watch(moviesPageProvider(page + 1));
-    final pageAsync = ref.watch(moviesPageProvider(page));
+    if (indexInPage == 15) ref.watch(pageProvider(page + 1));
+    final pageAsync = ref.watch(pageProvider(page));
     if (pageAsync.hasError) {
       return Center(
         child: IconButton(
           icon: const Icon(Icons.refresh),
-          onPressed: () => ref.invalidate(moviesPageProvider(page)),
+          onPressed: () => ref.invalidate(pageProvider(page)),
         ),
       );
     }

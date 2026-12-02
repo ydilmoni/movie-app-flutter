@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
+import 'screens/search_screen.dart';
 import 'theme/app_theme.dart';
 import 'screens/movie_list_screen.dart';
 import 'providers/movie_lists_provider.dart';
@@ -34,10 +35,13 @@ class _MainAppState extends ConsumerState<MainApp> {
   @override
   Widget build(BuildContext context) {
     final language = ref.watch(languageProvider);
-    final locale = language == 'he-IL' ? const Locale('he') : const Locale('en');
+    final locale = language == 'he-IL'
+        ? const Locale('he')
+        : const Locale('en');
     final l10n = lookupAppLocalizations(locale);
     final screens = [
       const HomeScreen(), // 0
+      const SearchScreen(), // 1
       MovieListScreen(
         provider: favoritesProvider,
         partsProvider: favoritePartsProvider,
@@ -81,9 +85,19 @@ class _MainAppState extends ConsumerState<MainApp> {
               setState(() {
                 currentTab = index;
               });
+              if (index == 1) {
+                // The search screen is hidden until this frame is drawn, and a
+                // hidden field cannot take focus, so wait one frame.
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => searchFocus.requestFocus(),
+                );
+              } else {
+                searchFocus.unfocus();
+              }
             },
             items: [
               BottomNavigationBarItem(icon: Icon(Icons.home), label: l10n.home),
+              BottomNavigationBarItem(icon: Icon(Icons.search), label: l10n.search),
               BottomNavigationBarItem(
                 icon: Icon(Icons.favorite),
                 label: l10n.favorites,

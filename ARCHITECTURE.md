@@ -7,10 +7,11 @@
 | Screen | What the user does |
 |---|---|
 | **Login** | Signs in or creates an account with email + password. Shown whenever there is no session. Logout is in the top bar. |
-| **Home** | Sees popular movies. Types in the search field and presses Enter to search (empty search → popular again). Taps a heart to add/remove a favorite. |
+| **Home** | Browses popular movies or series, or one genre. Taps a heart to add/remove a favorite. |
+| **Search** | Types in the search field and presses Enter. Results scroll endlessly. Has its own `Movies \| Series` buttons (shared with Home). |
 | **Favorites / Watchlist / Watched** | Sees the movies marked in that list. Can unmark them. A movie can be in any combination of the three lists. |
 
-Navigation: a bottom bar with four tabs (Home, Favorites, Watchlist, Watched). `IndexedStack` keeps the screens alive, so switching tabs does not lose the search.
+Navigation: a bottom bar with five tabs (Home, Search, Favorites, Watchlist, Watched). `IndexedStack` keeps the screens alive, so switching tabs does not lose the search.
 
 ## 2. Layers
 
@@ -44,10 +45,11 @@ Navigation: a bottom bar with four tabs (Home, Favorites, Watchlist, Watched). `
 | Provider | Type | Holds | Who reads it |
 |---|---|---|---|
 | `movieApiProvider` | `Provider<MovieApi>` | The API client | `moviesPageProvider` |
-| `searchQueryProvider` | `NotifierProvider<…, String>` | The search text (`setQuery`, trimmed) | `moviesPageProvider`; Home writes it |
+| `searchQueryProvider` | `NotifierProvider<…, String>` | The search text (`setQuery`, trimmed) | `searchPageProvider`; Search writes it |
 | `languageProvider` | `NotifierProvider<…, String>` | TMDB language, `he-IL` or `en-US` (`setLanguage`) | `moviesPageProvider`, `LanguageButton` |
 | `mediaTypeProvider` | `NotifierProvider<…, String>` | `movie` or `tv` (`toggleMediaType`). The value goes straight into the TMDB path (`/movie/popular`, `/tv/popular`). Set by the `Movies \| Series` buttons (`setMediaType`) | `moviesPageProvider`, Home |
-| `moviesPageProvider` | `FutureProvider.family<MoviesPage, int>` | One page (20 items + `total_results`) of search results, the chosen genre (`/discover`), or popular, in the chosen language and media type. The key is the page number, so each page is fetched once | `HomeScreen` (page 1 for the total), `PagedMovieCard` |
+| `moviesPageProvider` | `FutureProvider.family<MoviesPage, int>` | One page (20 items + `total_results`) of the chosen genre (`/discover`) or popular, in the chosen language and media type. The key is the page number, so each page is fetched once | `HomeScreen` → `PagedGrid` |
+| `searchPageProvider` | `FutureProvider.family<MoviesPage, int>` | One page of search results, same paging | `SearchScreen` → `PagedGrid` |
 | `selectedGenreProvider` | `NotifierProvider<…, int?>` | The chosen genre id, `null` = All (`select`). Resets when the media type changes, because movie and TV genre ids differ | `moviesPageProvider`, `GenreBar` |
 | `genresProvider` | `FutureProvider<List<Genre>>` | The genre list for the media type and language (`/genre/{type}/list`) | `GenreBar` |
 | `favoritesProvider`, `watchlistProvider`, `watchedProvider` | `NotifierProvider<MovieListNotifier, List<Movie>>` | Three independent lists of the same class, each with its own list name (`toggle`). `build` watches `userIdProvider` and loads the user's rows with `part = ''`. `toggle` updates the screen first, then saves; on a save error it reloads from the server | `MovieCard`, `MovieListScreen` |
@@ -79,10 +81,11 @@ lib/
 │   ├── language_provider.dart    LanguageNotifier + languageProvider
 │   ├── media_type_provider.dart  MediaTypeNotifier + mediaTypeProvider (movie / tv)
 │   ├── details_provider.dart     detailsProvider, collectionProvider, seasonProvider
-│   └── search_provider.dart      searchQueryProvider, movieApiProvider, moviesPageProvider, selectedGenreProvider, genresProvider
+│   └── search_provider.dart      searchQueryProvider, movieApiProvider, moviesPageProvider, searchPageProvider, selectedGenreProvider, genresProvider
 ├── screens/
 │   ├── login_screen.dart         AuthGate (StreamBuilder on auth state) + LoginScreen (email, password, sign in / create account)
-│   ├── home_screen.dart          search field + Movies | Series buttons + MovieGrid
+│   ├── home_screen.dart          Movies | Series buttons + GenreBar + PagedGrid (shared grid and MediaTypeToggle)
+│   ├── search_screen.dart        search field + MediaTypeToggle + PagedGrid(searchPageProvider)
 │   ├── movie_list_screen.dart    any list provider as a MovieGrid, or an empty message
 │   └── details_screen.dart       LayoutBuilder: phone (title, poster + year/genres/buttons, overview below) or wide > 700 (poster beside title row + overview); then collection or seasons
 ├── widgets/
@@ -110,18 +113,16 @@ test/
 
 **Load / search**
 ```
-Home opens        → ref.watch(moviesPageProvider)
-                  → moviesPageProvider: query is '' → api.getPopularMovies()
+Home opens        → PagedGrid(moviesPageProvider) → api.getPopularMovies()
 Enter in search   → ref.read(searchQueryProvider.notifier).setQuery(text)
-                  → searchQueryProvider changes → moviesPageProvider runs again
-                  → api.searchMovies(text, language)   (empty text → popular)
+                  → searchQueryProvider changes → searchPageProvider runs again
+                  → api.searchMovies(text, language)   (empty text → empty screen)
 Movies | Series  → ref.read(mediaTypeProvider.notifier).setMediaType('tv')
                   → moviesPageProvider runs again: /tv/popular or /search/tv
 Language menu     → ref.read(languageProvider.notifier).setLanguage('en-US')
                   → moviesPageProvider runs again with the new language
 Genre chip        → ref.read(selectedGenreProvider.notifier).select(35)
                   → pages run again: /discover/{type}?with_genres=35
-                    (the chips are hidden while a search is active)
 ```
 
 **Endless scrolling**

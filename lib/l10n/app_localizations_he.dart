@@ -91,4 +91,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get showLess => 'הצג פחות';
+
+  @override
+  String get search => 'חיפוש';
 }
