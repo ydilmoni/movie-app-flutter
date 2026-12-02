@@ -10,6 +10,7 @@ import '../widgets/expandable_text.dart';
 import '../models/media_details.dart';
 import '../providers/language_provider.dart';
 import '../providers/part_marks_provider.dart';
+import '../widgets/watch_providers_row.dart';
 
 class DetailsScreen extends ConsumerWidget {
   final Movie movie;
@@ -48,6 +49,8 @@ class DetailsScreen extends ConsumerWidget {
       // (C)
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SizedBox(height: AppSpacing.lg),
+        WatchProvidersRow(movie: movie),
         if (loaded != null && loaded.collectionId != null) ...[
           const SizedBox(height: AppSpacing.lg),
           CollectionRow(collectionId: loaded.collectionId!),

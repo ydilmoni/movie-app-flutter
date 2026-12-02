@@ -8,6 +8,7 @@ const _apiKey = String.fromEnvironment('TMDB_KEY');
 const _baseUrl = 'https://api.themoviedb.org/3';
 typedef MoviesPage = ({List<Movie> movies, int total});
 typedef Genre = ({int id, String name});
+typedef WatchProvider = ({String name, String logoUrl});
 
 class MovieApi {
   Future<MoviesPage> getPopularMovies(
@@ -143,5 +144,22 @@ class MovieApi {
           .toList(),
       total: data['total_results'] as int,
     );
+  }
+    Future<List<WatchProvider>> getWatchProviders(String mediaType, int id) async {
+    final response = await http.get(
+      Uri.parse('$_baseUrl/$mediaType/$id/watch/providers?api_key=$_apiKey'),
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to fetch watch providers');
+    }
+    final israel = jsonDecode(response.body)['results']['IL'];
+    if (israel == null) return [];
+    final List stream = israel['flatrate'] ?? [];
+    return stream
+        .map((p) => (
+              name: p['provider_name'] as String,
+              logoUrl: 'https://image.tmdb.org/t/p/w92${p['logo_path']}',
+            ))
+        .toList();
   }
 }

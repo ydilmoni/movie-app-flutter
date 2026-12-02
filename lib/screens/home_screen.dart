@@ -6,6 +6,7 @@ import 'package:movie_app/providers/language_provider.dart';
 import '../providers/search_provider.dart';
 import '../providers/media_type_provider.dart';
 import '../widgets/movie_card.dart';
+import '../widgets/skeleton_card.dart';
 import 'dart:math';
 import '../l10n/app_localizations.dart';
 import '../services/movie_api.dart';
@@ -105,7 +106,7 @@ class PagedMovieCard extends ConsumerWidget {
     }
     final movies = pageAsync.value?.movies;
     if (movies == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const SkeletonCard();
     }
     if (indexInPage >= movies.length) return const SizedBox.shrink();
     return MovieCard(movie: movies[indexInPage]);
