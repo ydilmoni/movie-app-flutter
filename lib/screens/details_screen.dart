@@ -72,7 +72,9 @@ class DetailsScreen extends ConsumerWidget {
         builder: (context, constraints) {
           final isWide = constraints.maxWidth > wideBreakpoint; // (D)
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding:
+                const EdgeInsets.all(AppSpacing.lg) +
+                MediaQuery.paddingOf(context),
             children: isWide
                 ? [
                     Row(

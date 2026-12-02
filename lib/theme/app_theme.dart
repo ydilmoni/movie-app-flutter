@@ -22,7 +22,8 @@ class AppSpacing {
 
 class AppRadius {
   static const card = 8.0;
-  static const poster = card - AppSpacing.xxs; // inner corner follows the outer one
+  static const poster =
+      card - AppSpacing.xxs; // inner corner follows the outer one
   static const pill = 24.0; // search field
 }
 
@@ -31,7 +32,8 @@ class AppSizes {
   static const iconMd = 22.0; // buttons on the poster
   static const iconLg = 32.0; // heart under the poster
   static const textSmall = 12.0;
-  static const minTap = 48.0; // Android makes every IconButton at least this wide
+  static const minTap =
+      48.0; // Android makes every IconButton at least this wide
 }
 
 final appTheme = ThemeData(
@@ -40,9 +42,15 @@ final appTheme = ThemeData(
   scaffoldBackgroundColor: AppColors.background,
   colorScheme: const ColorScheme.dark(
     primary: AppColors.accent,
-    secondary: AppColors.accent, // selected chips and Movies | Series (default is teal)
+    secondary: AppColors
+        .accent, // selected chips and Movies | Series (default is teal)
     surface: AppColors.background,
     error: AppColors.error,
+  ),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: AppColors.background,
+    surfaceTintColor: Colors.transparent,
+    scrolledUnderElevation: 0,
   ),
   bottomNavigationBarTheme: const BottomNavigationBarThemeData(
     backgroundColor: AppColors.surface,
