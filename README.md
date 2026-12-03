@@ -17,7 +17,7 @@ The grid adapts to the screen width (landscape):
 - Endless scrolling: the next 20 load in the background before you reach the end
 - Genres: a row of chips on Home, separate lists for movies and series
 - Search: its own tab, press Enter, results scroll endlessly
-- Email + password login (Supabase Auth)
+- Email + password or Google sign-in (Supabase Auth). On the web run with `--web-port 5000`, the only origin Google accepts
 - Three independent lists: Favorites, Watchlist, Watched. Mark a movie from its card, see each list in its own tab. Saved in a Supabase Postgres table with row-level security, so each user sees only their own marks, on any device
 - Series tracking: mark single episodes or a whole season. A season shows `4/22` watched, and its ✓ is computed from the episodes. Opening a series from a list shows only the marked seasons and episodes (with a Show all toggle)
 - Movies and TV series: `Movies | Series` buttons next to the search field. A movie and a series with the same TMDB id are kept apart in the lists

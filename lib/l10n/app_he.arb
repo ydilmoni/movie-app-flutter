@@ -29,5 +29,6 @@
   "showLess": "הצג פחות",
   "search": "חיפוש",
   "episodesShort": "פרקים",
-  "loadError": "משהו השתבש"
+  "loadError": "משהו השתבש",
+  "signInWithGoogle": "התחברות עם גוגל"
 }

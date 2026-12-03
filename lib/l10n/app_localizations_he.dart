@@ -100,4 +100,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get loadError => 'משהו השתבש';
+
+  @override
+  String get signInWithGoogle => 'התחברות עם גוגל';
 }

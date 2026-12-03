@@ -100,4 +100,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadError => 'Something went wrong';
+
+  @override
+  String get signInWithGoogle => 'Sign in with Google';
 }

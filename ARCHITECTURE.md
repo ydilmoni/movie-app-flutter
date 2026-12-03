@@ -83,7 +83,7 @@ lib/
 │   ├── details_provider.dart     detailsProvider, collectionProvider, seasonProvider
 │   └── search_provider.dart      searchQueryProvider, movieApiProvider, moviesPageProvider, searchPageProvider, selectedGenreProvider, genresProvider
 ├── screens/
-│   ├── login_screen.dart         AuthGate (StreamBuilder on auth state) + LoginScreen (email, password, sign in / create account)
+│   ├── login_screen.dart         AuthGate (StreamBuilder on auth state) + LoginScreen (email, password, sign in / create account, Google via signInWithOAuth; Android returns through the io.supabase.movieapp://login-callback intent-filter)
 │   ├── home_screen.dart          Movies | Series buttons + GenreBar + PagedGrid (shared grid and MediaTypeToggle)
 │   ├── search_screen.dart        search field + MediaTypeToggle + PagedGrid(searchPageProvider)
 │   ├── movie_list_screen.dart    any list provider as a MovieGrid, or an empty message
