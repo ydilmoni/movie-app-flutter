@@ -27,5 +27,8 @@
   "showAll": "Show all",
   "seeMore": "See more",
   "showLess": "Show less",
-  "search": "Search"
+  "search": "Search",
+  "episodesShort": "ep",
+  "loadError": "Something went wrong"
 }
+

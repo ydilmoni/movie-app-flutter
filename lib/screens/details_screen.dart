@@ -11,6 +11,8 @@ import '../models/media_details.dart';
 import '../providers/language_provider.dart';
 import '../providers/part_marks_provider.dart';
 import '../widgets/watch_providers_row.dart';
+import '../l10n/app_localizations.dart';
+import '../widgets/scrolling_text.dart';
 
 class DetailsScreen extends ConsumerWidget {
   final Movie movie;
@@ -42,7 +44,7 @@ class DetailsScreen extends ConsumerWidget {
           );
     final overview = detailsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => Text('Error: $error'),
+      error: (error, stack) => Text(AppLocalizations.of(context)!.loadError),
       data: (details) => ExpandableText(text: details.overview),
     );
     final extras = Column(
@@ -67,7 +69,7 @@ class DetailsScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(movie.title)),
+      appBar: AppBar(title: ScrollingText(movie.title)),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth > wideBreakpoint; // (D)

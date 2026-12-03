@@ -7,13 +7,16 @@ import '../models/part_mark.dart';
 import 'part_buttons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/part_marks_provider.dart';
+import '../l10n/app_localizations.dart';
+import 'scrolling_text.dart';
 
 class SeasonTile extends ConsumerWidget {
   final Movie series;
   final Season season;
   final VoidCallback onTap;
   final bool isSelected;
-  static const width = 3 * AppSizes.minTap + 2 * AppSpacing.sm; // 3 buttons + padding
+  static const width =
+      3 * AppSizes.minTap + 2 * AppSpacing.sm; // 3 buttons + padding
 
   const SeasonTile({
     super.key,
@@ -30,8 +33,8 @@ class SeasonTile extends ConsumerWidget {
         .where((m) => m.series.isSame(series) && m.part.startsWith(prefix))
         .length;
     final episodesText = watchedCount == 0
-        ? '${season.episodeCount} ep'
-        : '$watchedCount/${season.episodeCount} ep';
+        ? '${season.episodeCount} ${AppLocalizations.of(context)!.episodesShort}'
+        : '$watchedCount/${season.episodeCount} ${AppLocalizations.of(context)!.episodesShort}';
     return Material(
       // (B)
       color: AppColors.surfaceHigh,
@@ -57,9 +60,8 @@ class SeasonTile extends ConsumerWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Flexible(
-                      child: Text(
+                      child: ScrollingText(
                         season.name,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),

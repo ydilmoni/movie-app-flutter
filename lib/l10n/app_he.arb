@@ -27,5 +27,7 @@
   "showAll": "הצג הכל",
   "seeMore": "ראה עוד",
   "showLess": "הצג פחות",
-  "search": "חיפוש"
+  "search": "חיפוש",
+  "episodesShort": "פרקים",
+  "loadError": "משהו השתבש"
 }

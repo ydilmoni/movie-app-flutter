@@ -129,7 +129,7 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
 
     return episodesAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => Text('Error: $error'),
+      error: (error, stack) => Text(AppLocalizations.of(context)!.loadError),
       data: (episodes) {
         // (D)
         final range = _dateRange(episodes);

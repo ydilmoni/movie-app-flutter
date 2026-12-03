@@ -271,6 +271,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get search;
+
+  /// No description provided for @episodesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'ep'**
+  String get episodesShort;
+
+  /// No description provided for @loadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get loadError;
 }
 
 class _AppLocalizationsDelegate

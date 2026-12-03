@@ -6,6 +6,7 @@ import '../models/movie.dart';
 import '../models/part_mark.dart';
 import 'part_buttons.dart';
 import 'season_tile.dart';
+import 'scrolling_text.dart';
 
 class EpisodeTile extends StatelessWidget {
   final Movie series;
@@ -41,11 +42,7 @@ class EpisodeTile extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Flexible(
-                child: Text(
-                  episode.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ), // (B)
+                child: ScrollingText(episode.name), // (B)
               ),
             ],
           ),

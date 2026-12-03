@@ -94,4 +94,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get search => 'חיפוש';
+
+  @override
+  String get episodesShort => 'פרקים';
+
+  @override
+  String get loadError => 'משהו השתבש';
 }
