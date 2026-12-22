@@ -1,3 +1,5 @@
+// ─── שלושת כפתורי הסימון של כותר ─────────────────────────────────────────────
+
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import '../models/media_details.dart';
 import '../models/part_mark.dart';
 import '../providers/part_marks_provider.dart';
 
+/// מועדף, צפיתי, רוצה לצפות. מופיע במסך הפרטים ובהצצה המהירה.
 class ListButtons extends ConsumerWidget {
   final Movie movie;
   final List<Season>? seasons;
@@ -18,7 +21,7 @@ class ListButtons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     return Row(
-      mainAxisSize: MainAxisSize.min, // (A)
+      mainAxisSize: MainAxisSize.min,
       children: [
         _button(
           ref,
@@ -47,15 +50,15 @@ class ListButtons extends ConsumerWidget {
     );
   }
 
+  /// כפתור אחד לרשימה אחת. מלא וירוק כשהכותר נמצא בה.
   Widget _button(
-    // (B)
     WidgetRef ref,
     NotifierProvider<MovieListNotifier, List<Movie>> provider,
     IconData iconOn,
     IconData iconOff,
     String tooltip,
   ) {
-    final isInList = ref.watch(provider).any((m) => m.isSame(movie)); // (C)
+    final isInList = ref.watch(provider).any((m) => m.isSame(movie));
     return IconButton(
       tooltip: tooltip,
       icon: Icon(
@@ -66,6 +69,7 @@ class ListButtons extends ConsumerWidget {
     );
   }
 
+  /// בסדרה "צפיתי" מסמן את כל הפרקים. כבוי עד שמספר הפרקים מגיע מהשרת.
   Widget _seriesWatchButton(WidgetRef ref, String tooltip) {
     final marks = allEpisodes(movie, seasons ?? []);
     final watched = ref.watch(watchedPartsProvider);

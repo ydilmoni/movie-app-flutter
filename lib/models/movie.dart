@@ -1,3 +1,6 @@
+// ─── כותר אחד, סרט או סדרה ───────────────────────────────────────────────────
+
+/// המידע הבסיסי שמופיע על כרטיס. הפרטים המלאים מגיעים בנפרד.
 class Movie {
   final int id;
   final String title;
@@ -11,6 +14,7 @@ class Movie {
     this.posterPath,
     this.mediaType = 'movie',});
 
+  /// בונה כותר מתשובת השרת. בסדרות השדות נקראים אחרת, ולכן בודקים את שני השמות.
   factory Movie.fromJson(Map<String, dynamic> json,{String? mediaType}) {
     return Movie(
       id: json['id'],
@@ -21,6 +25,7 @@ class Movie {
     );
   }
 
+  /// הכיוון ההפוך, לשמירה בענן. השמות זהים לאלה שהפונקציה שמעל יודעת לקרוא.
   Map<String, dynamic> toJson() {
     return {
       'id':id,
@@ -32,6 +37,7 @@ class Movie {
   }
 
 
+  /// הכתובת המלאה של הפוסטר, או ריק אם אין פוסטר.
   String? get posterUrl {
     if (posterPath != null) {
       return 'https://image.tmdb.org/t/p/w342$posterPath';
@@ -39,6 +45,7 @@ class Movie {
     return null;
   }
 
+  /// משווה גם סוג ולא רק מספר, כי סרט וסדרה יכולים לקבל אותו מספר מזהה.
   bool isSame(Movie other){
     return id == other.id && mediaType == other.mediaType;
   }

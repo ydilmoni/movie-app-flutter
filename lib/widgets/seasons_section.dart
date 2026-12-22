@@ -1,3 +1,6 @@
+// ─── העונות והפרקים של סדרה ──────────────────────────────────────────────────
+// ריבועי העונות, הפרקים של העונה שנבחרה, והסינון לפי מה שסומן.
+
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +15,7 @@ import '../models/movie.dart';
 import '../models/part_mark.dart';
 import '../providers/part_marks_provider.dart';
 
+/// אם הגיעו מתוך רשימה, הסינון מתחיל דלוק ולפי הרשימה הזו בלבד.
 class SeasonsSection extends ConsumerStatefulWidget {
   final Movie series;
   final List<Season> seasons;
@@ -30,26 +34,36 @@ class SeasonsSection extends ConsumerStatefulWidget {
 
 class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
   static const gap = AppSpacing.sm;
+  // האם להציג את כל העונות או רק שתי שורות.
   bool showAll = false;
+  // כל הרשימות שאפשר לסנן לפיהן.
   static final List<PartsProvider> allLists = [
     favoritePartsProvider,
     watchlistPartsProvider,
     watchedPartsProvider,
   ];
+  // הרשימות שמסננים לפיהן עכשיו. כל כפתור קטן מוסיף או מוריד אחת.
   late Set<PartsProvider> lists = widget.filterBy == null
       ? {...allLists}
       : {widget.filterBy!};
-  late bool onlyMarked = widget.filterBy != null && _marks(lists).isNotEmpty;  int? selectedNumber; // (B)
+  // האם הסינון דלוק.
+  // אם הכותר כולו סומן ולא חלקים ממנו, הסינון מתחיל כבוי, אחרת לא היו מוצגות עונות.
+  late bool onlyMarked = widget.filterBy != null && _marks(lists).isNotEmpty;
+  // העונה שהפרקים שלה פתוחים, או ריק אם עוד לא נבחרה עונה.
+  int? selectedNumber;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final seasons = _filteredSeasons();
+    // אין סימונים בסדרה: אין מה לסנן, ולכן הכפתור לא מופיע.
     final canFilter = onlyMarked || _marks(allLists).isNotEmpty;
     return LayoutBuilder(
       builder: (context, constraints) {
+        // כמה ריבועים נכנסים ברוחב הזה. הרווח נוסף, כי אחרי הריבוע האחרון אין רווח.
         final perRow = ((constraints.maxWidth + gap) / (SeasonTile.width + gap))
             .floor();
+        // שתי שורות, ולפחות ריבוע אחד בשורה גם במסך צר מאוד.
         final limit = (perRow < 1 ? 1 : perRow) * 2;
         final hasMore = seasons.length > limit;
         final visible = showAll || !hasMore
@@ -86,7 +100,7 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
                   SeasonTile(
                     series: widget.series,
                     season: season,
-                    isSelected: season.number == selectedNumber, // (C)
+                    isSelected: season.number == selectedNumber,
                     onTap: () => setState(() => selectedNumber = season.number),
                   ),
               ],
@@ -98,7 +112,6 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
                 label: Text(showAll ? l10n.showLess : l10n.seeMore),
               ),
             if (selectedNumber != null) ...[
-              // (D)
               const SizedBox(height: AppSpacing.lg),
               _buildEpisodes(selectedNumber!),
             ],
@@ -108,17 +121,20 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
     );
   }
 
+  /// כפתור קטן לרשימה אחת. דלוק פירושו שהרשימה משתתפת בסינון.
   Widget _listChip(PartsProvider list, String label) {
     return FilterChip(
       label: Text(label),
       selected: lists.contains(list),
       onSelected: (isOn) => setState(() {
+        // יוצרים קבוצה חדשה בכל לחיצה, ולא משנים את הקיימת.
         lists = isOn ? {...lists, list} : lists.difference({list});
       }),
     );
   }
 
 
+    /// הסימונים של הסדרה הזו בלבד, מכל הרשימות שהתקבלו.
     List<PartMark> _marks(Iterable<PartsProvider> from) {
     return [
       for (final list in from)
@@ -126,6 +142,7 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
     ];
   }
 
+  /// עונה מוצגת אם היא סומנה, או אם סומן בה לפחות פרק אחד.
   List<Season> _filteredSeasons() {
     if (!onlyMarked) return widget.seasons;
     final marks = _marks(lists);
@@ -138,6 +155,7 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
     }).toList();
   }
 
+  /// פרק מוצג אם הוא סומן, או אם סומנה כל העונה שלו.
   bool _isShown(int seasonNumber, int episodeNumber) {
     if (!onlyMarked) return true;
     return _marks(lists).any(
@@ -148,8 +166,8 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
   }
 
 
+  /// הפרקים של עונה אחת. הם מגיעים מהשרת רק אחרי שלוחצים עליה.
   Widget _buildEpisodes(int seasonNumber) {
-    // (E)
     final episodesAsync = ref.watch(
       seasonProvider((tvId: widget.series.id, season: seasonNumber)),
     );
@@ -158,8 +176,8 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Text(AppLocalizations.of(context)!.loadError),
       data: (episodes) {
-        // (D)
         final range = _dateRange(episodes);
+        // טווח התאריכים מחושב מכל הפרקים, והסינון משפיע רק על הריבועים.
         final shown = episodes
             .where((e) => _isShown(seasonNumber, e.number))
             .toList();
@@ -191,12 +209,13 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
     );
   }
 
+  /// מהפרק הראשון עד האחרון. מדלגת על פרקים שעוד אין להם תאריך.
   String _dateRange(List<Episode> episodes) {
     final dates = episodes
-        .map((e) => e.airDate) // (A)
-        .where((d) => d.isNotEmpty) // (B)
+        .map((e) => e.airDate)
+        .where((d) => d.isNotEmpty)
         .toList();
     if (dates.isEmpty) return '';
-    return '${formatDate(dates.first)} - ${formatDate(dates.last)}'; // (C)
+    return '${formatDate(dates.first)} - ${formatDate(dates.last)}';
   }
 }

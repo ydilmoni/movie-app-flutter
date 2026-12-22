@@ -51,7 +51,9 @@ Navigation: a bottom bar with five tabs (Home, Search, Favorites, Watchlist, Wat
 | `moviesPageProvider` | `FutureProvider.family<MoviesPage, int>` | One page (20 items + `total_results`) of the new releases, the chosen genre (both `/discover`) or popular, in the chosen language and media type. The key is the page number, so each page is fetched once | `HomeScreen` → `PagedGrid` |
 | `searchPageProvider` | `FutureProvider.family<MoviesPage, int>` | One page of search results, same paging | `SearchScreen` → `PagedGrid` |
 | `selectedGenreProvider` | `NotifierProvider<…, int?>` | The chosen genre id, `null` = All (`select`). Resets when the media type changes, because movie and TV genre ids differ | `moviesPageProvider`, `GenreBar` |
-| `showNewProvider` | `NotifierProvider<…, bool>` | `false` = popular, `true` = newest first (`setShowNew`) | `moviesPageProvider`, `NewToggle` |
+| `homeFeedProvider` | `NotifierProvider<…, HomeFeed>` | `popular`, `newest` or `forYou` (`select`) | `moviesPageProvider`, `FeedToggle`, Home |
+| `similarProvider` | `FutureProvider.family<List<Movie>, ({id, mediaType})>` | Titles similar to one favorite (`/{type}/{id}/recommendations`), kept in memory | `forYouProvider` |
+| `forYouProvider` | `FutureProvider<List<Movie>>` | Merges the similar titles of the 20 latest favorites, ranks repeated titles first, drops titles already in a list | `ForYouGrid` |
 | `genresProvider` | `FutureProvider<List<Genre>>` | The genre list for the media type and language (`/genre/{type}/list`) | `GenreBar` |
 | `favoritesProvider`, `watchlistProvider`, `watchedProvider` | `NotifierProvider<MovieListNotifier, List<Movie>>` | Three independent lists of the same class, each with its own list name (`toggle`). `build` watches `userIdProvider` and loads the user's rows with `part = ''`. `toggle` updates the screen first, then saves; on a save error it reloads from the server | `MovieCard`, `MovieListScreen` |
 | `detailsProvider` | `FutureProvider.autoDispose.family<MediaDetails, Movie>` | Overview, genres, collection id, seasons, last air date and in-production flag of one movie / TV show (`/{mediaType}/{id}`) | `DetailsScreen` |
@@ -82,10 +84,11 @@ lib/
 │   ├── language_provider.dart    LanguageNotifier + languageProvider
 │   ├── media_type_provider.dart  MediaTypeNotifier + mediaTypeProvider (movie / tv)
 │   ├── details_provider.dart     detailsProvider, collectionProvider, seasonProvider
-│   └── search_provider.dart      searchQueryProvider, movieApiProvider, moviesPageProvider, searchPageProvider, selectedGenreProvider, showNewProvider, genresProvider
+│   ├── search_provider.dart      searchQueryProvider, movieApiProvider, moviesPageProvider, searchPageProvider, selectedGenreProvider, homeFeedProvider, genresProvider
+│   └── for_you_provider.dart     similarProvider, forYouProvider, rankRecommendations
 ├── screens/
 │   ├── login_screen.dart         AuthGate (StreamBuilder on auth state) + LoginScreen (email, password, sign in / create account, Google via signInWithOAuth; Android returns through the io.supabase.movieapp://login-callback intent-filter)
-│   ├── home_screen.dart          Movies | Series and Popular | New buttons + GenreBar + PagedGrid (shared grid and MediaTypeToggle)
+│   ├── home_screen.dart          Movies | Series and Popular | New | For you buttons + GenreBar + PagedGrid (shared grid and MediaTypeToggle)
 │   ├── search_screen.dart        search field + MediaTypeToggle + PagedGrid(searchPageProvider)
 │   ├── movie_list_screen.dart    any list provider as a MovieGrid, or an empty message
 │   └── details_screen.dart       LayoutBuilder: phone (title, poster + year/genres/buttons, overview below) or wide > 700 (poster beside title row + overview); then collection or seasons
@@ -205,4 +208,4 @@ Android APK: `flutter build apk --release --dart-define-from-file=env.json`
 
 ## 10. Not now
 
-Recommendations based on favorites, filtering the lists by movie/TV. Titles in the lists keep the language they were saved in.
+Filtering the lists by movie/TV. Titles in the lists keep the language they were saved in.

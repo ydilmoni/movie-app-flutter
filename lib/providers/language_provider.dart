@@ -1,5 +1,9 @@
+// ─── השפה שנבחרה ─────────────────────────────────────────────────────────────
+// קובעת את הטקסטים, את כיוון המסך ואת שפת הנתונים מהמאגר.
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// זוכר את השפה. האפליקציה נפתחת בעברית.
 class LanguageNotifier extends Notifier<String> {
   @override
   String build() => 'he-IL';

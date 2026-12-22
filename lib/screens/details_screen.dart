@@ -1,3 +1,8 @@
+// ─── מסך הפרטים של כותר אחד ──────────────────────────────────────────────────
+// נפתח בלחיצה על פוסטר. השם והפוסטר מגיעים מהכרטיס ומוצגים מיד,
+// והשאר מצטרף כשהוא מגיע מהשרת.
+// לטלפון ולמסך רחב יש סידור שונה של אותם חלקים בדיוק.
+
 import 'package:flutter/material.dart';
 import '../models/movie.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,24 +19,27 @@ import '../widgets/watch_providers_row.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/scrolling_text.dart';
 
+/// אם הגיעו לכאן מתוך רשימה, הסינון אומר איזו, ומועבר לאזור העונות.
 class DetailsScreen extends ConsumerWidget {
   final Movie movie;
   final PartsProvider? filterBy;
   static const wideBreakpoint = 700.0;
 
-  const DetailsScreen({super.key, required this.movie, this.filterBy}); // (A)
+  const DetailsScreen({super.key, required this.movie, this.filterBy});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detailsAsync = ref.watch(detailsProvider(movie));
+    // הפרטים, או ריק כל עוד הם בדרך. כל חלק במסך בודק את זה בעצמו.
     final loaded = detailsAsync.value;
     final language = ref.watch(languageProvider);
     final yearText = Text(
       _years(loaded, language),
-      textDirection: TextDirection.ltr, // (E)
+      // טווח שנים נכתב משמאל לימין גם בעברית, אחרת ההתחלה והסוף מתחלפים.
+      textDirection: TextDirection.ltr,
       style: Theme.of(context).textTheme.titleMedium,
     );
-    // the pieces                                                         (B)
+    // כל חלק נבנה פעם אחת כאן, ולמטה רק מסדרים אותם לפי רוחב המסך.
     final title = Text(
       movie.title,
       style: Theme.of(context).textTheme.headlineSmall,
@@ -42,13 +50,15 @@ class DetailsScreen extends ConsumerWidget {
             loaded.genres.join(' · '),
             style: const TextStyle(color: AppColors.textSecondary),
           );
+    // שלושה מצבים: טעינה, שגיאה, או התקציר עצמו.
     final overview = detailsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Text(AppLocalizations.of(context)!.loadError),
       data: (details) => ExpandableText(text: details.overview),
     );
+    // מה שמופיע מתחת בשני הסידורים. כל חלק מוצג רק אם יש לו תוכן:
+    // אוסף קיים רק בסרטים מסוימים, ועונות רק בסדרות.
     final extras = Column(
-      // (C)
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: AppSpacing.lg),
@@ -70,13 +80,16 @@ class DetailsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: ScrollingText(movie.title)),
+      // בודק כמה מקום יש באמת, ולכן מגיב גם לשינוי גודל החלון.
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final isWide = constraints.maxWidth > wideBreakpoint; // (D)
+          final isWide = constraints.maxWidth > wideBreakpoint;
           return ListView(
             padding:
                 const EdgeInsets.all(AppSpacing.lg) +
+                // מוסיף את השטח שהטלפון תופס, כדי שהתוכן לא יוסתר מתחת לכפתורים שלו.
                 MediaQuery.paddingOf(context),
+            // מסך רחב: הפוסטר בצד, וכל השאר לידו. טלפון: הכול זה מתחת לזה.
             children: isWide
                 ? [
                     Row(
@@ -89,7 +102,6 @@ class DetailsScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Wrap(
-                                // (E)
                                 spacing: 16,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
@@ -146,8 +158,8 @@ class DetailsScreen extends ConsumerWidget {
     );
   }
 
+  /// הפוסטר ברוחב מבוקש. בלי פוסטר נשאר מקום ריק, כדי שהסידור לא יזוז.
   Widget _poster(double width) {
-    // (F)
     return SizedBox(
       width: width,
       child: movie.posterUrl == null
@@ -159,13 +171,15 @@ class DetailsScreen extends ConsumerWidget {
     );
   }
 
+  /// בסרט: שנת היציאה. בסדרה: טווח שנים, או "היום" אם היא עוד בהפקה.
   String _years(MediaDetails? loaded, String language) {
     final start = movie.releaseDate.split('-').first;
-    if (loaded == null || movie.mediaType != 'tv') return start; // (C)
+    if (loaded == null || movie.mediaType != 'tv') return start;
     if (loaded.inProduction)
       return '$start–${language == 'he-IL' ? 'היום' : 'Today'}';
     final end = loaded.lastAirDate.split('-').first;
-    if (end.isEmpty || end == start) return start; // (D)
+    // סדרה שהתחילה ונגמרה באותה שנה מוצגת עם שנה אחת.
+    if (end.isEmpty || end == start) return start;
     return '$start–$end';
   }
 }

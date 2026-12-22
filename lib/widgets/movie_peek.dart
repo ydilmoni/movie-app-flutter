@@ -1,3 +1,5 @@
+// ─── הצצה מהירה ──────────────────────────────────────────────────────────────
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/movie.dart';
@@ -7,6 +9,7 @@ import 'list_buttons.dart';
 import '../screens/details_screen.dart';
 import '../providers/part_marks_provider.dart';
 
+/// חלון שנפתח בלחיצה ארוכה על כרטיס: שם מלא, פוסטר, כפתורי סימון ותקציר.
 class MoviePeek extends ConsumerWidget {
   final Movie movie;
   final PartsProvider? filterBy;
@@ -19,6 +22,7 @@ class MoviePeek extends ConsumerWidget {
     final details = ref.watch(detailsProvider(movie)).value;
     return Dialog(
       child: InkWell(
+        // מסך הפרטים מחליף את החלון, ולכן חזרה אחורה מובילה לגריד ולא לחלון.
         onTap: () => Navigator.pushReplacement(
           context,
           MaterialPageRoute(

@@ -1,9 +1,12 @@
+// ─── איפה אפשר לצפות ─────────────────────────────────────────────────────────
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/movie.dart';
 import '../providers/details_provider.dart';
 import '../theme/app_theme.dart';
 
+/// סמלי השירותים בישראל. אם אין מידע, השורה לא מופיעה.
 class WatchProvidersRow extends ConsumerWidget {
   final Movie movie;
   const WatchProvidersRow({super.key, required this.movie});
@@ -34,6 +37,7 @@ class WatchProvidersRow extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
+        // המאגר מחייב לציין את מקור המידע הזה.
         const Text(
           'credit: JustWatch',
           style: TextStyle(

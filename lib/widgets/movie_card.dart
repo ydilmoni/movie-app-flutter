@@ -1,3 +1,6 @@
+// ─── כרטיס של כותר אחד ───────────────────────────────────────────────────────
+// הפוסטר, כפתורי הסימון, השם והשנה. מופיע בכל גריד באפליקציה.
+
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../models/movie.dart';
@@ -10,6 +13,7 @@ import '../models/part_mark.dart';
 import '../providers/details_provider.dart';
 import 'movie_peek.dart';
 
+/// לחיצה פותחת את מסך הפרטים. לחיצה ארוכה פותחת הצצה מהירה.
 class MovieCard extends ConsumerWidget {
   final Movie movie;
   final PartsProvider? filterBy;
@@ -20,10 +24,12 @@ class MovieCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final favorites = ref.watch(favoritesProvider);
+    // האזנה לרשימות: סימון בכל מקום באפליקציה מעדכן גם את הכרטיס הזה.
     final isFavorite = favorites.any((m) => m.isSame(movie));
     final watchlist = ref.watch(watchlistProvider);
     final isInWatchlist = watchlist.any((m) => m.isSame(movie));
     final isTv = movie.mediaType == 'tv';
+    // בסדרה צריך לדעת כמה פרקים יש, ולכן מביאים את הפרטים שלה כבר כאן.
     final seasons = isTv
         ? ref.watch(detailsProvider(movie)).value?.seasons
         : null;
@@ -31,16 +37,18 @@ class MovieCard extends ConsumerWidget {
         ? <PartMark>[]
         : allEpisodes(movie, seasons);
     final watchedParts = ref.watch(watchedPartsProvider);
+    // סדרה נחשבת נצפתה רק כשכל הפרקים שלה סומנו. סרט פשוט נמצא ברשימה או לא.
     final isItWatched = isTv
         ? episodes.isNotEmpty &&
               episodes.every((m) => watchedParts.any((w) => w.isSame(m)))
         : ref.watch(watchedProvider).any((m) => m.isSame(movie));
 
+    // ארבעת התווים הראשונים של התאריך, או ריק אם אין תאריך.
     final year = movie.releaseDate.length >= 4
         ? movie.releaseDate.substring(0, 4)
         : '';
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.xxs), // רווח בין הגבול לתוכן
+      padding: const EdgeInsets.all(AppSpacing.xxs), // רווח בין המסגרת לתוכן
       decoration: BoxDecoration(
         border: Border.all(
           color: isFavorite
@@ -54,6 +62,7 @@ class MovieCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
+            // שכבות: הפוסטר מתחת, וכפתורי הסימון מעליו.
             child: Stack(
               children: [
                 Positioned.fill(
@@ -105,6 +114,8 @@ class MovieCard extends ConsumerWidget {
                     isSelected: isItWatched,
                     tooltip: l10n.alreadySeen,
                     onPressed: () {
+                      // בסרט מסמנים את הכותר עצמו. בסדרה מסמנים או מבטלים את כל הפרקים יחד.
+                      // אם מספר הפרקים עוד לא הגיע, הלחיצה לא עושה כלום.
                       if (!isTv) {
                         ref.read(watchedProvider.notifier).toggle(movie);
                       } else if (episodes.isNotEmpty) {
@@ -120,7 +131,7 @@ class MovieCard extends ConsumerWidget {
           ),
           Row(
             crossAxisAlignment:
-                CrossAxisAlignment.start, // ← חדש: ילדים צמודים למעלה
+                CrossAxisAlignment.start, // הלב והטקסט מיושרים למעלה
             children: [
               IconButton(
                 iconSize: AppSizes.iconLg, // גדול: בערך בגובה 3 השורות
@@ -140,7 +151,7 @@ class MovieCard extends ConsumerWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment:
-                      CrossAxisAlignment.start, // טקסט צמוד לשמאל
+                      CrossAxisAlignment.start, // טקסט צמוד לתחילת השורה
                   children: [
                     Text(
                       movie.title,
@@ -162,6 +173,7 @@ class MovieCard extends ConsumerWidget {
   }
 }
 
+/// כפתור על רקע כהה, כדי שייראה גם על פוסטר בהיר.
 class _PosterButton extends StatelessWidget {
   final IconData icon;
   final bool isSelected;

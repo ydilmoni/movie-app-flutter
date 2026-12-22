@@ -1,3 +1,5 @@
+// ─── שלושת כפתורי הסימון של עונה או פרק ──────────────────────────────────────
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/movie.dart';
@@ -5,6 +7,8 @@ import '../models/part_mark.dart';
 import '../providers/part_marks_provider.dart';
 import '../theme/app_theme.dart';
 
+/// שני הראשונים מסמנים את החלק עצמו. "צפיתי" מסמן תמיד פרקים:
+/// בפרק את עצמו, ובעונה את כל הפרקים שבה.
 class PartButtons extends ConsumerWidget {
   final Movie series;
   final String part;
@@ -57,6 +61,7 @@ class PartButtons extends ConsumerWidget {
     );
   }
 
+  /// דלוק רק כשכל הפרקים נצפו, ולכן סימון הפרק האחרון מדליק גם את העונה.
   Widget _watchButton(WidgetRef ref) {
     final marks = [
       for (final p in watchParts) PartMark(series: series, part: p),
@@ -71,6 +76,7 @@ class PartButtons extends ConsumerWidget {
     );
   }
 
+  /// המראה המשותף של שלושת הכפתורים.
   Widget _icon(IconData icon, bool isOn, VoidCallback onPressed) {
     return IconButton(
       padding: const EdgeInsets.all(AppSpacing.xs),

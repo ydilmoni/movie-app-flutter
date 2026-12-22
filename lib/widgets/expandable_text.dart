@@ -1,11 +1,14 @@
+// ─── טקסט ארוך עם כפתור "עוד" ────────────────────────────────────────────────
+
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
+/// מציג כמה שורות ראשונות. הכפתור מופיע רק אם הטקסט באמת לא נכנס בהן.
 class ExpandableText extends StatefulWidget {
   final String text;
   final int maxLines;
 
-  const ExpandableText({super.key, required this.text, this.maxLines = 4});   // (A)
+  const ExpandableText({super.key, required this.text, this.maxLines = 4});
 
   @override
   State<ExpandableText> createState() => _ExpandableTextState();
@@ -19,19 +22,20 @@ class _ExpandableTextState extends State<ExpandableText> {
     final l10n = AppLocalizations.of(context)!;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final painter = TextPainter(                                     // (B)
+        // מודדים את הטקסט ברוחב הקיים בלי לצייר אותו, כדי לדעת אם הוא חורג.
+        final painter = TextPainter(
           text: TextSpan(text: widget.text, style: DefaultTextStyle.of(context).style),
           maxLines: widget.maxLines,
           textDirection: Directionality.of(context),
-        )..layout(maxWidth: constraints.maxWidth);                       // (C)
-        final isLong = painter.didExceedMaxLines;                        // (D)
+        )..layout(maxWidth: constraints.maxWidth);
+        final isLong = painter.didExceedMaxLines;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               widget.text,
-              maxLines: isExpanded ? null : widget.maxLines,             // (E)
+              maxLines: isExpanded ? null : widget.maxLines,
               overflow: isExpanded ? null : TextOverflow.ellipsis,
             ),
             if (isLong)

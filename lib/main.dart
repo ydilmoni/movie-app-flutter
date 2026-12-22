@@ -1,3 +1,7 @@
+// ─── נקודת הכניסה לאפליקציה ──────────────────────────────────────────────────
+// כאן האפליקציה עולה: מתחברת לשרת, בונה את המסגרת עם הלשוניות
+// ומעבירה למסך הכניסה את מי שעוד לא מחובר.
+
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
 import 'screens/search_screen.dart';
@@ -13,15 +17,19 @@ import 'screens/login_screen.dart';
 import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
-  // main שמותר לו לחכות
-  WidgetsFlutterBinding.ensureInitialized(); // "Flutter, תתעורר", חובה לפני חבילה שנוגעת במכשיר
+  // הפונקציה הראשונה שרצה. היא מחכה לחיבור לשרת לפני שמציגים משהו.
+  // חובה לפני כל חבילה שנוגעת במכשיר עצמו.
+  WidgetsFlutterBinding.ensureInitialized();
+  // הכתובת והמפתח מגיעים מקובץ סודות מקומי שלא עולה לגיט.
   await Supabase.initialize(
     url: const String.fromEnvironment('SUPABASE_URL'),
     publishableKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
   );
+  // העטיפה הזו מחזיקה את כל הספקים. בלעדיה אף מסך לא יכול לקרוא מהם.
   runApp(const ProviderScope(child: MainApp()));
 }
 
+/// המסגרת של האפליקציה: פס עליון, לשוניות למטה, והמסך שביניהם.
 class MainApp extends ConsumerStatefulWidget {
   const MainApp({super.key});
 
@@ -30,7 +38,8 @@ class MainApp extends ConsumerStatefulWidget {
 }
 
 class _MainAppState extends ConsumerState<MainApp> {
-  int currentTab = 0; // 0 = Home, 1 = Favorites
+  // איזו לשונית פתוחה. הספירה מתחילה מאפס, לפי הסדר ברשימת המסכים.
+  int currentTab = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +47,10 @@ class _MainAppState extends ConsumerState<MainApp> {
     final locale = language == 'he-IL'
         ? const Locale('he')
         : const Locale('en');
+    // המסגרת עצמה עוד לא נמצאת בתוך אפליקציה עם שפה, ולכן טוענים את התרגום ישירות.
     final l10n = lookupAppLocalizations(locale);
+    // הסדר כאן חייב להתאים לסדר הכפתורים בתחתית.
+    // שלוש הרשימות משתמשות באותו מסך, וכל אחת מקבלת ספק והודעה משלה.
     final screens = [
       const HomeScreen(), // 0
       const SearchScreen(), // 1
@@ -61,9 +73,11 @@ class _MainAppState extends ConsumerState<MainApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false, // בלי הסרט האדום DEBUG
       theme: appTheme,
+      // השפה קובעת גם את הכיוון: בעברית כל המסכים מתהפכים לימין לבד.
       locale: language == 'he-IL' ? const Locale('he') : const Locale('en'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // מציג את האפליקציה רק למי שמחובר, ולאחרים את מסך הכניסה.
       home: AuthGate(
         child: Scaffold(
           appBar: AppBar(
@@ -73,10 +87,12 @@ class _MainAppState extends ConsumerState<MainApp> {
               IconButton(
                 icon: const Icon(Icons.logout),
                 tooltip: l10n.signOut,
+                // אחרי היציאה השומר שמעל מזהה שאין משתמש, ועובר לבד למסך הכניסה.
                 onPressed: () => Supabase.instance.client.auth.signOut(),
               ),
             ],
           ),
+          // כל המסכים נשארים חיים ורק אחד מוצג, ולכן מקום הגלילה נשמר במעבר בין לשוניות.
           body: IndexedStack(index: currentTab, children: screens),
           bottomNavigationBar: BottomNavigationBar(
             currentIndex: currentTab,
@@ -86,12 +102,13 @@ class _MainAppState extends ConsumerState<MainApp> {
                 currentTab = index;
               });
               if (index == 1) {
-                // The search screen is hidden until this frame is drawn, and a
-                // hidden field cannot take focus, so wait one frame.
+                // מסך החיפוש עוד מוסתר ברגע הלחיצה, ושדה מוסתר לא יכול לקבל סמן.
+                // לכן מחכים עד שהמסך יצויר, ורק אז פותחים את המקלדת.
                 WidgetsBinding.instance.addPostFrameCallback(
                   (_) => searchFocus.requestFocus(),
                 );
               } else {
+                // עברנו ללשונית אחרת, אז סוגרים את המקלדת.
                 searchFocus.unfocus();
               }
             },

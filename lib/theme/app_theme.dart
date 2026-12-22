@@ -1,5 +1,9 @@
+// ─── העיצוב של כל האפליקציה ──────────────────────────────────────────────────
+// כל הצבעים, הרווחים והגדלים במקום אחד. שינוי כאן משנה את כל המסכים.
+
 import 'package:flutter/material.dart';
 
+// הצבעים. הירוק מסמן תמיד משהו שנבחר או סומן.
 class AppColors {
   static const background = Color(0xFF121212);
   static const surface = Color(0xFF181818);
@@ -10,9 +14,9 @@ class AppColors {
   static const error = Color(0xFFE24B4A);
 }
 
-/// Spacing scale. Every gap and padding in the app is one of these.
+/// סולם הרווחים. כל רווח באפליקציה הוא אחד מאלה.
 class AppSpacing {
-  static const xxs = 2.0; // card border to poster
+  static const xxs = 2.0; // בין מסגרת הכרטיס לפוסטר
   static const xs = 4.0;
   static const sm = 8.0;
   static const md = 12.0;
@@ -23,17 +27,17 @@ class AppSpacing {
 class AppRadius {
   static const card = 8.0;
   static const poster =
-      card - AppSpacing.xxs; // inner corner follows the outer one
-  static const pill = 24.0; // search field
+      card - AppSpacing.xxs; // הפינה הפנימית ממשיכה את החיצונית
+  static const pill = 24.0; // שדה החיפוש
 }
 
 class AppSizes {
-  static const iconSm = 18.0; // season / episode buttons
-  static const iconMd = 22.0; // buttons on the poster
-  static const iconLg = 32.0; // heart under the poster
+  static const iconSm = 18.0; // כפתורים של עונה ופרק
+  static const iconMd = 22.0; // כפתורים על הפוסטר
+  static const iconLg = 32.0; // הלב שמתחת לפוסטר
   static const textSmall = 12.0;
   static const minTap =
-      48.0; // Android makes every IconButton at least this wide
+      48.0; // באנדרואיד כל כפתור סמל תופס לפחות את הרוחב הזה
 }
 
 final appTheme = ThemeData(
@@ -43,10 +47,11 @@ final appTheme = ThemeData(
   colorScheme: const ColorScheme.dark(
     primary: AppColors.accent,
     secondary: AppColors
-        .accent, // selected chips and Movies | Series (default is teal)
+        .accent, // צבע הכפתורים שנבחרו. בלעדיו הוא טורקיז
     surface: AppColors.background,
     error: AppColors.error,
   ),
+  // בלי שלוש ההגדרות האלה הפס העליון מקבל גוון ירוק בזמן גלילה.
   appBarTheme: const AppBarTheme(
     backgroundColor: AppColors.background,
     surfaceTintColor: Colors.transparent,

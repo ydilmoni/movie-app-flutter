@@ -1,3 +1,5 @@
+// ─── ריבוע של פרק אחד ────────────────────────────────────────────────────────
+
 import 'package:flutter/material.dart';
 import '../models/episode.dart';
 import '../theme/app_theme.dart';
@@ -8,11 +10,12 @@ import 'part_buttons.dart';
 import 'season_tile.dart';
 import 'scrolling_text.dart';
 
+/// מספר, שם, תאריך וכפתורי סימון.
 class EpisodeTile extends StatelessWidget {
   final Movie series;
   final int seasonNumber;
   final Episode episode;
-  static const width = SeasonTile.width; // same size as a season, 2 per row on a phone
+  static const width = SeasonTile.width; // כמו ריבוע של עונה, שניים בשורה בטלפון
 
   const EpisodeTile({
     super.key,
@@ -24,7 +27,6 @@ class EpisodeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      // (A)
       width: width,
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
@@ -42,7 +44,7 @@ class EpisodeTile extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Flexible(
-                child: ScrollingText(episode.name), // (B)
+                child: ScrollingText(episode.name),
               ),
             ],
           ),

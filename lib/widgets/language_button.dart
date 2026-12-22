@@ -1,9 +1,12 @@
+// ─── תפריט בחירת השפה ────────────────────────────────────────────────────────
+
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/language_provider.dart';
 
+/// נמצא בפס העליון. שמות השפות לא מתורגמים, כדי שכל אחד ימצא את שלו.
 class LanguageButton extends ConsumerWidget {
   const LanguageButton({super.key});
 

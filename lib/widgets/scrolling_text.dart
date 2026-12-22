@@ -1,7 +1,9 @@
+// ─── שם ארוך שזז ─────────────────────────────────────────────────────────────
+
 import 'package:flutter/material.dart';
 
-/// One line of text. If it is too long to fit, it slides every few
-/// seconds to show the rest, then jumps back.
+/// שורה אחת של טקסט. אם היא לא נכנסת, היא זזה לאט כדי להציג את ההמשך,
+/// וקופצת חזרה להתחלה.
 class ScrollingText extends StatefulWidget {
   final String text;
   final TextStyle? style;
@@ -23,12 +25,13 @@ class _ScrollingTextState extends State<ScrollingText> {
     _loop();
   }
 
+  /// חוזרת על עצמה כל עוד הרכיב על המסך. אחרי כל המתנה בודקים שהוא עוד שם.
   Future<void> _loop() async {
     while (mounted) {
       await Future.delayed(pause);
       if (!mounted || !_controller.hasClients) return;
       final distance = _controller.position.maxScrollExtent;
-      if (distance == 0) return; // the text fits, nothing to do
+      if (distance == 0) return; // הטקסט נכנס, אין מה להזיז
       await _controller.animateTo(
         distance,
         duration: Duration(milliseconds: (distance / pixelsPerSecond * 1000).round()),
@@ -51,6 +54,7 @@ class _ScrollingTextState extends State<ScrollingText> {
     return SingleChildScrollView(
       controller: _controller,
       scrollDirection: Axis.horizontal,
+      // רק הלולאה מזיזה את הטקסט, לא האצבע.
       physics: const NeverScrollableScrollPhysics(),
       child: Text(widget.text, style: widget.style, maxLines: 1),
     );

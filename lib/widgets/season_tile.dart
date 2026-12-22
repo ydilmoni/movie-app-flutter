@@ -1,3 +1,5 @@
+// ─── ריבוע של עונה אחת ───────────────────────────────────────────────────────
+
 import 'package:flutter/material.dart';
 import '../models/media_details.dart';
 import '../theme/app_theme.dart';
@@ -10,13 +12,14 @@ import '../providers/part_marks_provider.dart';
 import '../l10n/app_localizations.dart';
 import 'scrolling_text.dart';
 
+/// שם, מספר פרקים, תאריך וכפתורי סימון. לחיצה פותחת את הפרקים מתחת.
 class SeasonTile extends ConsumerWidget {
   final Movie series;
   final Season season;
   final VoidCallback onTap;
   final bool isSelected;
   static const width =
-      3 * AppSizes.minTap + 2 * AppSpacing.sm; // 3 buttons + padding
+      3 * AppSizes.minTap + 2 * AppSpacing.sm; // שלושה כפתורים והרווח שמסביב
 
   const SeasonTile({
     super.key,
@@ -27,6 +30,7 @@ class SeasonTile extends ConsumerWidget {
   });
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // אחרי שמתחילים לצפות מוצג גם כמה נצפו, למשל 4 מתוך 22.
     final prefix = 's${season.number}e';
     final watchedCount = ref
         .watch(watchedPartsProvider)
@@ -36,7 +40,6 @@ class SeasonTile extends ConsumerWidget {
         ? '${season.episodeCount} ${AppLocalizations.of(context)!.episodesShort}'
         : '$watchedCount/${season.episodeCount} ${AppLocalizations.of(context)!.episodesShort}';
     return Material(
-      // (B)
       color: AppColors.surfaceHigh,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -45,7 +48,6 @@ class SeasonTile extends ConsumerWidget {
             : BorderSide.none,
       ),
       child: InkWell(
-        // (C)
         borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: onTap,
         child: SizedBox(
@@ -56,7 +58,7 @@ class SeasonTile extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline, // (A)
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Flexible(
@@ -67,10 +69,9 @@ class SeasonTile extends ConsumerWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Flexible(
-                      // (B)
                       child: Text(
                         episodesText,
-                        textDirection: TextDirection.ltr, // (C)
+                        textDirection: TextDirection.ltr,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.textSecondary,

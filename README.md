@@ -15,6 +15,7 @@ The grid adapts to the screen width (landscape):
 
 - Popular movies from [TMDB](https://www.themoviedb.org/)
 - Endless scrolling: the next 20 load in the background before you reach the end
+- For you: recommendations based on your favorites. Titles suggested by several favorites come first, and anything already in your lists is left out
 - Popular | New: switch Home to the newest releases first. Movies are the ones released in Israeli cinemas; series are scripted shows with at least 5 ratings
 - Genres: a row of chips on Home, separate lists for movies and series
 - Search: its own tab, press Enter, results scroll endlessly

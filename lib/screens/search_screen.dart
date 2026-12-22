@@ -1,3 +1,6 @@
+// ─── מסך החיפוש ──────────────────────────────────────────────────────────────
+// משתמש באותו גריד ובאותו מתג של המסך הראשי.
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
@@ -6,9 +9,11 @@ import '../providers/media_type_provider.dart';
 import '../providers/search_provider.dart';
 import 'home_screen.dart';
 
-// Lives as long as the app, so it is never disposed.
+// שולט בסמן של שדה החיפוש. נמצא מחוץ למחלקה, כי המסגרת של האפליקציה פותחת
+// דרכו את המקלדת. חי כל עוד האפליקציה פתוחה, ולכן לא משחררים אותו.
 final searchFocus = FocusNode();
 
+/// מחפש רק כשמאשרים את החיפוש במקלדת, ולא על כל אות.
 class SearchScreen extends ConsumerWidget {
   const SearchScreen({super.key});
 

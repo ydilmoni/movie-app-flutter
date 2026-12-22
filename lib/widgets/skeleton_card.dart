@@ -1,8 +1,10 @@
+// ─── כרטיס טעינה ─────────────────────────────────────────────────────────────
+
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// Gray placeholder in the shape of a MovieCard, shown while its page loads.
-/// It fades in and out so it reads as "loading", not as an empty card.
+/// צורה אפורה בגודל של כרטיס, שמוצגת עד שהעמוד מגיע.
+/// היא מתבהרת ומתכהה, כדי שיהיה ברור שזו טעינה ולא כרטיס ריק.
 class SkeletonCard extends StatefulWidget {
   const SkeletonCard({super.key});
 
@@ -12,6 +14,7 @@ class SkeletonCard extends StatefulWidget {
 
 class _SkeletonCardState extends State<SkeletonCard>
     with SingleTickerProviderStateMixin {
+  // הלוך וחזור בלי הפסקה, בין שקיפות חלקית למלאה.
   late final AnimationController _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 800),
@@ -20,6 +23,7 @@ class _SkeletonCardState extends State<SkeletonCard>
 
   @override
   void dispose() {
+    // עוצרים את האנימציה כשהכרטיס יורד מהמסך.
     _pulse.dispose();
     super.dispose();
   }
