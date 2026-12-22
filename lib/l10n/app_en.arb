@@ -30,6 +30,8 @@
   "search": "Search",
   "episodesShort": "ep",
   "loadError": "Something went wrong",
-  "signInWithGoogle": "Sign in with Google"
+  "signInWithGoogle": "Sign in with Google",
+  "popular": "Popular",
+  "newest": "New"
 }
 

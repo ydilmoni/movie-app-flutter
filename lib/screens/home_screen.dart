@@ -18,16 +18,21 @@ class HomeScreen extends ConsumerWidget {
     final language = ref.watch(languageProvider);
     final mediaType = ref.watch(mediaTypeProvider);
     final genreId = ref.watch(selectedGenreProvider);
+    final showNew = ref.watch(showNewProvider);
     return Column(
       children: [
         const Align(
           alignment: AlignmentDirectional.centerStart,
-          child: MediaTypeToggle(),
+          child: Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.sm,
+            children: [MediaTypeToggle(), NewToggle()],
+          ),
         ),
         const GenreBar(),
         Expanded(
           child: PagedGrid(
-            key: ValueKey('$language $mediaType $genreId'),
+            key: ValueKey('$language $mediaType $genreId $showNew'),
             pageProvider: moviesPageProvider,
           ),
         ),
@@ -51,6 +56,26 @@ class MediaTypeToggle extends ConsumerWidget {
       selected: {mediaType},
       onSelectionChanged: (selection) =>
           ref.read(mediaTypeProvider.notifier).setMediaType(selection.first),
+      showSelectedIcon: false,
+    );
+  }
+}
+
+class NewToggle extends ConsumerWidget {
+  const NewToggle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final showNew = ref.watch(showNewProvider);
+    return SegmentedButton<bool>(
+      segments: [
+        ButtonSegment(value: false, label: Text(l10n.popular)),
+        ButtonSegment(value: true, label: Text(l10n.newest)),
+      ],
+      selected: {showNew},
+      onSelectionChanged: (selection) =>
+          ref.read(showNewProvider.notifier).setShowNew(selection.first),
       showSelectedIcon: false,
     );
   }

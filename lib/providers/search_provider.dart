@@ -29,6 +29,16 @@ class SelectedGenreNotifier extends Notifier<int?> {
 final selectedGenreProvider = NotifierProvider<SelectedGenreNotifier, int?>(
   SelectedGenreNotifier.new,
 );
+class ShowNewNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void setShowNew(bool value) => state = value;
+}
+
+final showNewProvider = NotifierProvider<ShowNewNotifier, bool>(
+  ShowNewNotifier.new,
+);
 
 final movieApiProvider = Provider<MovieApi>((ref) => MovieApi());
 final moviesPageProvider = FutureProvider.family<MoviesPage, int>((ref, page) {
@@ -36,7 +46,11 @@ final moviesPageProvider = FutureProvider.family<MoviesPage, int>((ref, page) {
   final language = ref.watch(languageProvider);
   final movieType = ref.watch(mediaTypeProvider);
   final genreId = ref.watch(selectedGenreProvider);
+  final showNew = ref.watch(showNewProvider);
 
+  if (showNew) {
+    return api.getNewReleases(genreId, language, movieType, page);
+  }
   if (genreId != null) {
     return api.discoverByGenre(genreId, language, movieType, page);
   }

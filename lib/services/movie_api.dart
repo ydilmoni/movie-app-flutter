@@ -145,6 +145,35 @@ class MovieApi {
       total: data['total_results'] as int,
     );
   }
+  Future<MoviesPage> getNewReleases(
+    int? genreId,
+    String language,
+    String mediaType,
+    int page,
+  ) async {
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final filters = mediaType == 'movie'
+        ? 'sort_by=release_date.desc&release_date.lte=$today&region=IL&with_release_type=2|3'
+        : 'sort_by=first_air_date.desc&first_air_date.lte=$today&with_type=2|4&vote_count.gte=5';
+    final genre = genreId == null ? '' : '&with_genres=$genreId';
+    final response = await http.get(
+      Uri.parse(
+        '$_baseUrl/discover/$mediaType?api_key=$_apiKey&language=$language&page=$page&$filters$genre',
+      ),
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to fetch new releases');
+    }
+    final data = jsonDecode(response.body);
+    final List results = data['results'];
+    return (
+      movies: results
+          .map((json) => Movie.fromJson(json, mediaType: mediaType))
+          .toList(),
+      total: data['total_results'] as int,
+    );
+  }
+
     Future<List<WatchProvider>> getWatchProviders(String mediaType, int id) async {
     final response = await http.get(
       Uri.parse('$_baseUrl/$mediaType/$id/watch/providers?api_key=$_apiKey'),

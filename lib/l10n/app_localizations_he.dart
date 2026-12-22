@@ -103,4 +103,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get signInWithGoogle => 'התחברות עם גוגל';
+
+  @override
+  String get popular => 'פופולרי';
+
+  @override
+  String get newest => 'חדש';
 }

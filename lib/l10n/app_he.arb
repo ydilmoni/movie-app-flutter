@@ -30,5 +30,7 @@
   "search": "חיפוש",
   "episodesShort": "פרקים",
   "loadError": "משהו השתבש",
-  "signInWithGoogle": "התחברות עם גוגל"
+  "signInWithGoogle": "התחברות עם גוגל",
+  "popular": "פופולרי",
+  "newest": "חדש"
 }

@@ -48,9 +48,10 @@ Navigation: a bottom bar with five tabs (Home, Search, Favorites, Watchlist, Wat
 | `searchQueryProvider` | `NotifierProvider<…, String>` | The search text (`setQuery`, trimmed) | `searchPageProvider`; Search writes it |
 | `languageProvider` | `NotifierProvider<…, String>` | TMDB language, `he-IL` or `en-US` (`setLanguage`) | `moviesPageProvider`, `LanguageButton` |
 | `mediaTypeProvider` | `NotifierProvider<…, String>` | `movie` or `tv` (`toggleMediaType`). The value goes straight into the TMDB path (`/movie/popular`, `/tv/popular`). Set by the `Movies \| Series` buttons (`setMediaType`) | `moviesPageProvider`, Home |
-| `moviesPageProvider` | `FutureProvider.family<MoviesPage, int>` | One page (20 items + `total_results`) of the chosen genre (`/discover`) or popular, in the chosen language and media type. The key is the page number, so each page is fetched once | `HomeScreen` → `PagedGrid` |
+| `moviesPageProvider` | `FutureProvider.family<MoviesPage, int>` | One page (20 items + `total_results`) of the new releases, the chosen genre (both `/discover`) or popular, in the chosen language and media type. The key is the page number, so each page is fetched once | `HomeScreen` → `PagedGrid` |
 | `searchPageProvider` | `FutureProvider.family<MoviesPage, int>` | One page of search results, same paging | `SearchScreen` → `PagedGrid` |
 | `selectedGenreProvider` | `NotifierProvider<…, int?>` | The chosen genre id, `null` = All (`select`). Resets when the media type changes, because movie and TV genre ids differ | `moviesPageProvider`, `GenreBar` |
+| `showNewProvider` | `NotifierProvider<…, bool>` | `false` = popular, `true` = newest first (`setShowNew`) | `moviesPageProvider`, `NewToggle` |
 | `genresProvider` | `FutureProvider<List<Genre>>` | The genre list for the media type and language (`/genre/{type}/list`) | `GenreBar` |
 | `favoritesProvider`, `watchlistProvider`, `watchedProvider` | `NotifierProvider<MovieListNotifier, List<Movie>>` | Three independent lists of the same class, each with its own list name (`toggle`). `build` watches `userIdProvider` and loads the user's rows with `part = ''`. `toggle` updates the screen first, then saves; on a save error it reloads from the server | `MovieCard`, `MovieListScreen` |
 | `detailsProvider` | `FutureProvider.autoDispose.family<MediaDetails, Movie>` | Overview, genres, collection id, seasons, last air date and in-production flag of one movie / TV show (`/{mediaType}/{id}`) | `DetailsScreen` |
@@ -81,10 +82,10 @@ lib/
 │   ├── language_provider.dart    LanguageNotifier + languageProvider
 │   ├── media_type_provider.dart  MediaTypeNotifier + mediaTypeProvider (movie / tv)
 │   ├── details_provider.dart     detailsProvider, collectionProvider, seasonProvider
-│   └── search_provider.dart      searchQueryProvider, movieApiProvider, moviesPageProvider, searchPageProvider, selectedGenreProvider, genresProvider
+│   └── search_provider.dart      searchQueryProvider, movieApiProvider, moviesPageProvider, searchPageProvider, selectedGenreProvider, showNewProvider, genresProvider
 ├── screens/
 │   ├── login_screen.dart         AuthGate (StreamBuilder on auth state) + LoginScreen (email, password, sign in / create account, Google via signInWithOAuth; Android returns through the io.supabase.movieapp://login-callback intent-filter)
-│   ├── home_screen.dart          Movies | Series buttons + GenreBar + PagedGrid (shared grid and MediaTypeToggle)
+│   ├── home_screen.dart          Movies | Series and Popular | New buttons + GenreBar + PagedGrid (shared grid and MediaTypeToggle)
 │   ├── search_screen.dart        search field + MediaTypeToggle + PagedGrid(searchPageProvider)
 │   ├── movie_list_screen.dart    any list provider as a MovieGrid, or an empty message
 │   └── details_screen.dart       LayoutBuilder: phone (title, poster + year/genres/buttons, overview below) or wide > 700 (poster beside title row + overview); then collection or seasons
@@ -134,7 +135,7 @@ cell #47          → PagedMovieCard: page = 47 ~/ 20 + 1 = 3, place = 47 % 20 =
                   → ref.watch(moviesPageProvider(3)) → spinner until it arrives
 cell 15 of a page → also watches the next page, so it loads before you reach it
 page failed       → ⟳ button → ref.invalidate(moviesPageProvider(page))
-grid key          → query + language + media type + genre: any change starts a new grid at the top
+grid key          → query + language + media type + genre + popular/new: any change starts a new grid at the top
 ```
 
 **Favorites**
