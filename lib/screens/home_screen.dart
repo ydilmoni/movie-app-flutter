@@ -10,6 +10,8 @@ import '../widgets/skeleton_card.dart';
 import 'dart:math';
 import '../l10n/app_localizations.dart';
 import '../services/movie_api.dart';
+import '../providers/for_you_provider.dart';
+import '../widgets/movie_grid.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -18,7 +20,7 @@ class HomeScreen extends ConsumerWidget {
     final language = ref.watch(languageProvider);
     final mediaType = ref.watch(mediaTypeProvider);
     final genreId = ref.watch(selectedGenreProvider);
-    final showNew = ref.watch(showNewProvider);
+    final feed = ref.watch(homeFeedProvider);
     return Column(
       children: [
         const Align(
@@ -26,15 +28,17 @@ class HomeScreen extends ConsumerWidget {
           child: Wrap(
             spacing: AppSpacing.md,
             runSpacing: AppSpacing.sm,
-            children: [MediaTypeToggle(), NewToggle()],
+            children: [MediaTypeToggle(), FeedToggle()],
           ),
         ),
-        const GenreBar(),
+        if (feed != HomeFeed.forYou) const GenreBar(),
         Expanded(
-          child: PagedGrid(
-            key: ValueKey('$language $mediaType $genreId $showNew'),
-            pageProvider: moviesPageProvider,
-          ),
+          child: feed == HomeFeed.forYou
+              ? const ForYouGrid()
+              : PagedGrid(
+                  key: ValueKey('$language $mediaType $genreId $feed'),
+                  pageProvider: moviesPageProvider,
+                ),
         ),
       ],
     );
@@ -61,22 +65,40 @@ class MediaTypeToggle extends ConsumerWidget {
   }
 }
 
-class NewToggle extends ConsumerWidget {
-  const NewToggle({super.key});
+class FeedToggle extends ConsumerWidget {
+  const FeedToggle({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final showNew = ref.watch(showNewProvider);
-    return SegmentedButton<bool>(
+    final feed = ref.watch(homeFeedProvider);
+    return SegmentedButton<HomeFeed>(
       segments: [
-        ButtonSegment(value: false, label: Text(l10n.popular)),
-        ButtonSegment(value: true, label: Text(l10n.newest)),
+        ButtonSegment(value: HomeFeed.popular, label: Text(l10n.popular)),
+        ButtonSegment(value: HomeFeed.newest, label: Text(l10n.newest)),
+        ButtonSegment(value: HomeFeed.forYou, label: Text(l10n.forYou)),
       ],
-      selected: {showNew},
+      selected: {feed},
       onSelectionChanged: (selection) =>
-          ref.read(showNewProvider.notifier).setShowNew(selection.first),
+          ref.read(homeFeedProvider.notifier).select(selection.first),
       showSelectedIcon: false,
+    );
+  }
+}
+
+class ForYouGrid extends ConsumerWidget {
+  const ForYouGrid({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return ref.watch(forYouProvider).when(
+      skipLoadingOnReload: true,
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stack) => Center(child: Text(l10n.loadError)),
+      data: (movies) => movies.isEmpty
+          ? Center(child: Text(l10n.noRecommendations))
+          : MovieGrid(movies: movies),
     );
   }
 }

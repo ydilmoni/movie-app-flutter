@@ -32,5 +32,7 @@
   "loadError": "משהו השתבש",
   "signInWithGoogle": "התחברות עם גוגל",
   "popular": "פופולרי",
-  "newest": "חדש"
+  "newest": "חדש",
+  "forYou": "בשבילי",
+  "noRecommendations": "כדי לקבל המלצות, מוסיפים כותרים למועדפים."
 }

@@ -109,4 +109,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get newest => 'חדש';
+
+  @override
+  String get forYou => 'בשבילי';
+
+  @override
+  String get noRecommendations => 'כדי לקבל המלצות, מוסיפים כותרים למועדפים.';
 }

@@ -109,4 +109,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newest => 'New';
+
+  @override
+  String get forYou => 'For you';
+
+  @override
+  String get noRecommendations => 'Add favorites to get recommendations.';
 }

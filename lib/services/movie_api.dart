@@ -107,7 +107,7 @@ class MovieApi {
     return episodes;
   }
 
-    Future<List<Genre>> getGenres(String mediaType, String language) async {
+  Future<List<Genre>> getGenres(String mediaType, String language) async {
     final response = await http.get(
       Uri.parse(
         '$_baseUrl/genre/$mediaType/list?api_key=$_apiKey&language=$language',
@@ -145,6 +145,7 @@ class MovieApi {
       total: data['total_results'] as int,
     );
   }
+
   Future<MoviesPage> getNewReleases(
     int? genreId,
     String language,
@@ -174,7 +175,30 @@ class MovieApi {
     );
   }
 
-    Future<List<WatchProvider>> getWatchProviders(String mediaType, int id) async {
+  Future<List<Movie>> getRecommendations(
+    int id,
+    String mediaType,
+    String language,
+  ) async {
+    final response = await http.get(
+      Uri.parse(
+        '$_baseUrl/$mediaType/$id/recommendations?api_key=$_apiKey&language=$language',
+      ),
+    );
+    if (response.statusCode == 404) return [];
+    if (response.statusCode != 200) {
+      throw Exception('Failed to fetch recommendations');
+    }
+    final List results = jsonDecode(response.body)['results'];
+    return results
+        .map((json) => Movie.fromJson(json, mediaType: mediaType))
+        .toList();
+  }
+
+  Future<List<WatchProvider>> getWatchProviders(
+    String mediaType,
+    int id,
+  ) async {
     final response = await http.get(
       Uri.parse('$_baseUrl/$mediaType/$id/watch/providers?api_key=$_apiKey'),
     );
@@ -185,10 +209,12 @@ class MovieApi {
     if (israel == null) return [];
     final List stream = israel['flatrate'] ?? [];
     return stream
-        .map((p) => (
-              name: p['provider_name'] as String,
-              logoUrl: 'https://image.tmdb.org/t/p/w92${p['logo_path']}',
-            ))
+        .map(
+          (p) => (
+            name: p['provider_name'] as String,
+            logoUrl: 'https://image.tmdb.org/t/p/w92${p['logo_path']}',
+          ),
+        )
         .toList();
   }
 }

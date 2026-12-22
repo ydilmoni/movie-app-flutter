@@ -32,6 +32,8 @@
   "loadError": "Something went wrong",
   "signInWithGoogle": "Sign in with Google",
   "popular": "Popular",
-  "newest": "New"
+  "newest": "New",
+  "forYou": "For you",
+  "noRecommendations": "Add favorites to get recommendations."
 }
 
