@@ -31,14 +31,21 @@ class SeasonsSection extends ConsumerStatefulWidget {
 class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
   static const gap = AppSpacing.sm;
   bool showAll = false;
-  bool showUnmarked = false;
-  int? selectedNumber; // (B)
+  static final List<PartsProvider> allLists = [
+    favoritePartsProvider,
+    watchlistPartsProvider,
+    watchedPartsProvider,
+  ];
+  late Set<PartsProvider> lists = widget.filterBy == null
+      ? {...allLists}
+      : {widget.filterBy!};
+  late bool onlyMarked = widget.filterBy != null && _marks(lists).isNotEmpty;  int? selectedNumber; // (B)
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final seasons = _filteredSeasons();
-    final canFilter = _marks() != null;
+    final canFilter = onlyMarked || _marks(allLists).isNotEmpty;
     return LayoutBuilder(
       builder: (context, constraints) {
         final perRow = ((constraints.maxWidth + gap) / (SeasonTile.width + gap))
@@ -52,12 +59,24 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (canFilter)
-              TextButton.icon(
-                onPressed: () => setState(() => showUnmarked = !showUnmarked),
-                icon: Icon(
-                  showUnmarked ? Icons.filter_alt : Icons.filter_alt_off,
-                ),
-                label: Text(showUnmarked ? l10n.onlyMarked : l10n.showAll),
+              Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => setState(() => onlyMarked = !onlyMarked),
+                    icon: Icon(
+                      onlyMarked ? Icons.filter_alt_off : Icons.filter_alt,
+                    ),
+                    label: Text(onlyMarked ? l10n.showAll : l10n.onlyMarked),
+                  ),
+                  if (onlyMarked) ...[
+                    _listChip(favoritePartsProvider, l10n.favorites),
+                    _listChip(watchlistPartsProvider, l10n.watchlist),
+                    _listChip(watchedPartsProvider, l10n.watched),
+                  ],
+                ],
               ),
             Wrap(
               spacing: gap,
@@ -89,19 +108,27 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
     );
   }
 
-  List<PartMark>? _marks() {
-    final filter = widget.filterBy;
-    if (filter == null) return null;
-    final marks = ref
-        .watch(filter)
-        .where((m) => m.series.isSame(widget.series))
-        .toList();
-    return marks.isEmpty ? null : marks;
+  Widget _listChip(PartsProvider list, String label) {
+    return FilterChip(
+      label: Text(label),
+      selected: lists.contains(list),
+      onSelected: (isOn) => setState(() {
+        lists = isOn ? {...lists, list} : lists.difference({list});
+      }),
+    );
+  }
+
+
+    List<PartMark> _marks(Iterable<PartsProvider> from) {
+    return [
+      for (final list in from)
+        ...ref.watch(list).where((m) => m.series.isSame(widget.series)),
+    ];
   }
 
   List<Season> _filteredSeasons() {
-    final marks = showUnmarked ? null : _marks();
-    if (marks == null) return widget.seasons;
+    if (!onlyMarked) return widget.seasons;
+    final marks = _marks(lists);
     return widget.seasons.where((s) {
       return marks.any(
         (m) =>
@@ -112,14 +139,14 @@ class _SeasonsSectionState extends ConsumerState<SeasonsSection> {
   }
 
   bool _isShown(int seasonNumber, int episodeNumber) {
-    final marks = showUnmarked ? null : _marks();
-    if (marks == null) return true;
-    return marks.any(
+    if (!onlyMarked) return true;
+    return _marks(lists).any(
       (m) =>
           m.part == seasonPart(seasonNumber) ||
           m.part == episodePart(seasonNumber, episodeNumber),
     );
   }
+
 
   Widget _buildEpisodes(int seasonNumber) {
     // (E)

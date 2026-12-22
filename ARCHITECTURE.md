@@ -98,7 +98,7 @@ lib/
 │   ├── collection_row.dart       horizontal row of MovieCards for a collection
 │   ├── list_buttons.dart         favorite / watched / watchlist toggles on the details screen
 │   ├── expandable_text.dart      overview limited to 4 lines + More / Less (measured with TextPainter)
-│   ├── seasons_section.dart      season tiles in a Wrap (2 rows + See more), tap a season to show its episodes below with the date range
+│   ├── seasons_section.dart      season tiles in a Wrap (2 rows + See more), tap a season to show its episodes below with the date range; Only marked button + a FilterChip per list (starts with the list you came from)
 │   ├── season_tile.dart          one season: name, watched/episode count, start date, part buttons
 │   ├── part_buttons.dart         favorite / watchlist / watched on a season or episode tile
 │   └── episode_tile.dart         one episode: number, name, air date
@@ -205,4 +205,4 @@ Android APK: `flutter build apk --release --dart-define-from-file=env.json`
 
 ## 10. Not now
 
-UI translation (ARB files; RTL already follows `languageProvider`), Google sign-in, filter chips on the series screen, filtering the lists by movie/TV, several genres at once. Titles in the lists keep the language they were saved in.
+Recommendations based on favorites, filtering the lists by movie/TV. Titles in the lists keep the language they were saved in.
