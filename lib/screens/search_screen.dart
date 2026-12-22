@@ -13,6 +13,10 @@ import 'home_screen.dart';
 // דרכו את המקלדת. חי כל עוד האפליקציה פתוחה, ולכן לא משחררים אותו.
 final searchFocus = FocusNode();
 
+
+// מחזיק את הטקסט שבשדה, כדי שכפתור האיקס יוכל למחוק אותו.
+final searchController = TextEditingController();
+
 /// מחפש רק כשמאשרים את החיפוש במקלדת, ולא על כל אות.
 class SearchScreen extends ConsumerWidget {
   const SearchScreen({super.key});
@@ -29,9 +33,27 @@ class SearchScreen extends ConsumerWidget {
           children: [
             Expanded(
               child: TextField(
+                controller: searchController,
                 focusNode: searchFocus,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
+                  // האיקס מופיע רק כשיש מה למחוק.
+                  suffixIcon: ValueListenableBuilder(
+                    valueListenable: searchController,
+                    builder: (context, value, child) => value.text.isEmpty
+                        ? const SizedBox.shrink()
+                        : IconButton(
+                            icon: const Icon(Icons.clear),
+                            tooltip: MaterialLocalizations.of(
+                              context,
+                            ).clearButtonTooltip,
+                            onPressed: () {
+                              searchController.clear();
+                              ref.read(searchQueryProvider.notifier).setQuery('');
+                              searchFocus.requestFocus();
+                            },
+                          ),
+                  ),
                   hintText: mediaType == 'tv'
                       ? l10n.searchSeries
                       : l10n.searchMovies,
