@@ -313,6 +313,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add favorites to get recommendations.'**
   String get noRecommendations;
+
+  /// No description provided for @savedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {list}'**
+  String savedTo(String list);
+
+  /// No description provided for @removedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from {list}'**
+  String removedFrom(String list);
+
+  /// No description provided for @offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get offline;
+
+  /// No description provided for @notSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get notSaved;
 }
 
 class _AppLocalizationsDelegate

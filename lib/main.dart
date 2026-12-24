@@ -15,7 +15,8 @@ import 'providers/part_marks_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/login_screen.dart';
 import 'l10n/app_localizations.dart';
-
+import 'widgets/notice_capsule.dart';
+import 'widgets/mark_icon.dart';
 Future<void> main() async {
   // הפונקציה הראשונה שרצה. היא מחכה לחיבור לשרת לפני שמציגים משהו.
   // חובה לפני כל חבילה שנוגעת במכשיר עצמו.
@@ -71,6 +72,9 @@ class _MainAppState extends ConsumerState<MainApp> {
       ),
     ];
     return MaterialApp(
+      // הקפסולה יושבת בשכבה מעל כל המסכים, גם מעל חלונות שנפתחים.
+      builder: (context, child) =>
+          Stack(children: [child!, const NoticeCapsule()]),
       debugShowCheckedModeBanner: false, // בלי הסרט האדום DEBUG
       theme: appTheme,
       // השפה קובעת גם את הכיוון: בעברית כל המסכים מתהפכים לימין לבד.
@@ -114,17 +118,23 @@ class _MainAppState extends ConsumerState<MainApp> {
             },
             items: [
               BottomNavigationBarItem(icon: Icon(Icons.home), label: l10n.home),
-              BottomNavigationBarItem(icon: Icon(Icons.search), label: l10n.search),
               BottomNavigationBarItem(
-                icon: Icon(Icons.favorite),
+                icon: Icon(Icons.search),
+                label: l10n.search,
+              ),
+              BottomNavigationBarItem(
+                icon: MarkIcon(MarkKind.favorite, isOn: false),
+                activeIcon: MarkIcon(MarkKind.favorite, isOn: true),
                 label: l10n.favorites,
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.bookmark),
+                icon: MarkIcon(MarkKind.watchlist, isOn: false),
+                activeIcon: MarkIcon(MarkKind.watchlist, isOn: true),
                 label: l10n.watchlist,
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.check_circle),
+                icon: MarkIcon(MarkKind.watched, isOn: false),
+                activeIcon: MarkIcon(MarkKind.watched, isOn: true),
                 label: l10n.watched,
               ),
             ],

@@ -34,5 +34,11 @@
   "popular": "פופולרי",
   "newest": "חדש",
   "forYou": "בשבילי",
-  "noRecommendations": "כדי לקבל המלצות, מוסיפים כותרים למועדפים."
+  "noRecommendations": "כדי לקבל המלצות, מוסיפים כותרים למועדפים.",
+  "savedTo": "נשמר ב{list}",
+  "@savedTo": {"placeholders": {"list": {"type": "String"}}},
+  "removedFrom": "הוסר מ{list}",
+  "@removedFrom": {"placeholders": {"list": {"type": "String"}}},
+  "offline": "שגיאה בחיבור לאינטרנט",
+  "notSaved": "לא נשמר"
 }

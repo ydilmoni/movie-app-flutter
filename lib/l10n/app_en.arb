@@ -34,6 +34,12 @@
   "popular": "Popular",
   "newest": "New",
   "forYou": "For you",
-  "noRecommendations": "Add favorites to get recommendations."
+  "noRecommendations": "Add favorites to get recommendations.",
+  "savedTo": "Saved to {list}",
+  "@savedTo": {"placeholders": {"list": {"type": "String"}}},
+  "removedFrom": "Removed from {list}",
+  "@removedFrom": {"placeholders": {"list": {"type": "String"}}},
+  "offline": "No internet connection",
+  "notSaved": "Not saved"
 }
 

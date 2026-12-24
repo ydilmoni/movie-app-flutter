@@ -6,6 +6,7 @@ import '../models/movie.dart';
 import '../models/part_mark.dart';
 import '../providers/part_marks_provider.dart';
 import '../theme/app_theme.dart';
+import 'mark_icon.dart';
 
 /// שני הראשונים מסמנים את החלק עצמו. "צפיתי" מסמן תמיד פרקים:
 /// בפרק את עצמו, ובעונה את כל הפרקים שבה.
@@ -31,15 +32,13 @@ class PartButtons extends ConsumerWidget {
           ref,
           favoritePartsProvider,
           mark,
-          Icons.favorite,
-          Icons.favorite_border,
+          MarkKind.favorite,
         ),
         _button(
           ref,
           watchlistPartsProvider,
           mark,
-          Icons.bookmark,
-          Icons.bookmark_border,
+          MarkKind.watchlist,
         ),
         _watchButton(ref),
       ],
@@ -50,12 +49,11 @@ class PartButtons extends ConsumerWidget {
     WidgetRef ref,
     NotifierProvider<PartMarksNotifier, List<PartMark>> provider,
     PartMark mark,
-    IconData iconOn,
-    IconData iconOff,
+    MarkKind kind,
   ) {
     final isMarked = ref.watch(provider).any((m) => m.isSame(mark));
     return _icon(
-      isMarked ? iconOn : iconOff,
+      kind,
       isMarked,
       () => ref.read(provider.notifier).toggle(mark),
     );
@@ -70,22 +68,19 @@ class PartButtons extends ConsumerWidget {
     final count = marks.where((m) => watched.any((w) => w.isSame(m))).length;
     final isAll = marks.isNotEmpty && count == marks.length;
     return _icon(
-      isAll ? Icons.check_circle : Icons.check_circle_outline,
+      MarkKind.watched,
       isAll,
       () => ref.read(watchedPartsProvider.notifier).setAll(marks, !isAll),
     );
   }
 
   /// המראה המשותף של שלושת הכפתורים.
-  Widget _icon(IconData icon, bool isOn, VoidCallback onPressed) {
+  Widget _icon(MarkKind kind, bool isOn, VoidCallback onPressed) {
     return IconButton(
       padding: const EdgeInsets.all(AppSpacing.xs),
       constraints: const BoxConstraints(),
       iconSize: AppSizes.iconSm,
-      icon: Icon(
-        icon,
-        color: isOn ? AppColors.accent : AppColors.textSecondary,
-      ),
+      icon: MarkIcon(kind, isOn: isOn),
       onPressed: onPressed,
     );
   }

@@ -12,6 +12,7 @@ import '../providers/part_marks_provider.dart';
 import '../models/part_mark.dart';
 import '../providers/details_provider.dart';
 import 'movie_peek.dart';
+import 'mark_icon.dart';
 
 /// לחיצה פותחת את מסך הפרטים. לחיצה ארוכה פותחת הצצה מהירה.
 class MovieCard extends ConsumerWidget {
@@ -95,9 +96,7 @@ class MovieCard extends ConsumerWidget {
                   top: 4,
                   left: 4,
                   child: _PosterButton(
-                    icon: isInWatchlist
-                        ? Icons.bookmark
-                        : Icons.bookmark_border,
+                    kind: MarkKind.watchlist,
                     isSelected: isInWatchlist,
                     tooltip: l10n.wantToWatch,
                     onPressed: () =>
@@ -108,9 +107,7 @@ class MovieCard extends ConsumerWidget {
                   top: 4,
                   right: 8,
                   child: _PosterButton(
-                    icon: isItWatched
-                        ? Icons.check_circle
-                        : Icons.check_circle_outline,
+                    kind: MarkKind.watched,
                     isSelected: isItWatched,
                     tooltip: l10n.alreadySeen,
                     onPressed: () {
@@ -137,12 +134,7 @@ class MovieCard extends ConsumerWidget {
                 iconSize: AppSizes.iconLg, // גדול: בערך בגובה 3 השורות
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
-                icon: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: isFavorite
-                      ? AppColors.accent
-                      : AppColors.textSecondary,
-                ),
+                icon: MarkIcon(MarkKind.favorite, isOn: isFavorite),
                 tooltip: l10n.addToFavorites,
                 onPressed: () =>
                     ref.read(favoritesProvider.notifier).toggle(movie),
@@ -175,13 +167,13 @@ class MovieCard extends ConsumerWidget {
 
 /// כפתור על רקע כהה, כדי שייראה גם על פוסטר בהיר.
 class _PosterButton extends StatelessWidget {
-  final IconData icon;
+  final MarkKind kind;
   final bool isSelected;
   final String tooltip;
   final VoidCallback onPressed;
 
   const _PosterButton({
-    required this.icon,
+    required this.kind,
     required this.isSelected,
     required this.tooltip,
     required this.onPressed,
@@ -199,7 +191,7 @@ class _PosterButton extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.xs),
         constraints: const BoxConstraints(),
         tooltip: tooltip,
-        icon: Icon(icon, color: isSelected ? AppColors.accent : Colors.white70),
+        icon: MarkIcon(kind, isOn: isSelected),
         onPressed: onPressed,
       ),
     );

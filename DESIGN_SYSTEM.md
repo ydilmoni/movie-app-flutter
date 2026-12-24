@@ -65,7 +65,11 @@ All in `lib/theme/app_theme.dart`. Widgets never write a raw number for spacing,
 
 **Search field:** filled `surfaceHigh`, pill radius, hint "Search movies...", no border. Search runs on Enter.
 
-**Poster buttons:** bookmark (Want to watch) top-left, check circle (Watched) top-right, opposite corners so they are not confused. Icon 22 on a `black54` circle. Not selected: outline, `white70`. Selected: filled, `accent`. Each has a tooltip.
+**Poster buttons:** bookmark (Want to watch) top-left, cinema ticket (Watched) top-right, opposite corners so they are not confused. Icon 22 on a `black54` circle. Each has a tooltip.
+
+**Mark icons:** SVG files in `assets/icons`, shown by `MarkIcon`. Off: `textSecondary` outline. On: filled `accent` with a dark check. Removed (message only): `accent` outline. The colors are inside the files, so a change to `AppColors.accent` needs a change there too.
+
+**Message capsule:** `surfaceHigh` pill, centered, 12 above the bottom navigation (or the keyboard), 2 seconds. Shows the icon of the list that changed; `error` Wi-Fi-off icon when offline, `error` X for any other failure.
 
 **Top bar:** `AppBar` with the title "Movie App" and, on the right, the language menu: 🌐 + `HE`/`EN` (current language), opens a menu with Hebrew / English.
 

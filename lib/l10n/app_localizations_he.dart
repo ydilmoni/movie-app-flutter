@@ -115,4 +115,20 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get noRecommendations => 'כדי לקבל המלצות, מוסיפים כותרים למועדפים.';
+
+  @override
+  String savedTo(String list) {
+    return 'נשמר ב$list';
+  }
+
+  @override
+  String removedFrom(String list) {
+    return 'הוסר מ$list';
+  }
+
+  @override
+  String get offline => 'שגיאה בחיבור לאינטרנט';
+
+  @override
+  String get notSaved => 'לא נשמר';
 }

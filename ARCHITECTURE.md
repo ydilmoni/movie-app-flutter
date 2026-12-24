@@ -85,6 +85,7 @@ lib/
 │   ├── media_type_provider.dart  MediaTypeNotifier + mediaTypeProvider (movie / tv)
 │   ├── details_provider.dart     detailsProvider, collectionProvider, seasonProvider
 │   ├── search_provider.dart      searchQueryProvider, movieApiProvider, moviesPageProvider, searchPageProvider, selectedGenreProvider, homeFeedProvider, genresProvider
+│   ├── notice_provider.dart      NoticeNotifier: the last save result (saved, removed, offline, failed)
 │   └── for_you_provider.dart     similarProvider, forYouProvider, rankRecommendations
 ├── screens/
 │   ├── login_screen.dart         AuthGate (StreamBuilder on auth state) + LoginScreen (email, password, sign in / create account, Google via signInWithOAuth; Android returns through the io.supabase.movieapp://login-callback intent-filter)
@@ -103,6 +104,8 @@ lib/
 │   ├── expandable_text.dart      overview limited to 4 lines + More / Less (measured with TextPainter)
 │   ├── seasons_section.dart      season tiles in a Wrap (2 rows + See more), tap a season to show its episodes below with the date range; Only marked button + a FilterChip per list (starts with the list you came from)
 │   ├── season_tile.dart          one season: name, watched/episode count, start date, part buttons
+│   ├── mark_icon.dart            heart, ticket or bookmark from assets/icons (on, off, removed)
+│   ├── notice_capsule.dart       2-second message above the bottom navigation, on top of every screen and dialog
 │   ├── part_buttons.dart         favorite / watchlist / watched on a season or episode tile
 │   └── episode_tile.dart         one episode: number, name, air date
 ├── utils/
@@ -112,6 +115,7 @@ lib/
 test/
 ├── movie_model_test.dart         Movie.fromJson (TV fields)
 ├── movie_lists_provider_test.dart list toggles (needs a fake MarksRepository since the move to Supabase)
+├── offline_marks_test.dart       a failed save is undone, and each result shows its own notice
 └── movies_provider_test.dart     FakeMovieApi + moviesPageProvider test
 ```
 

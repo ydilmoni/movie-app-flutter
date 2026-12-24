@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/movie.dart';
 import '../services/marks_repository.dart';
 import 'package:flutter/foundation.dart';
+import 'notice_provider.dart';
+
 /// מחזיק רשימה אחת בזיכרון ודואג שהיא תהיה זהה למה ששמור בענן.
 class MovieListNotifier extends Notifier<List<Movie>> {
   MovieListNotifier(this.listName);
@@ -47,10 +49,20 @@ class MovieListNotifier extends Notifier<List<Movie>> {
       } else {
         await repo.add(listName, movie, ['']);
       }
+      if (!ref.mounted) return;
+      // מודיעים רק אחרי שהענן אישר.
+      ref
+          .read(noticeProvider.notifier)
+          .show(wasIn ? NoticeKind.removed : NoticeKind.saved, listName);
+    
     } catch (e) {
-      // השמירה נכשלה: מביאים את הרשימה מהענן, כך שהמסך חוזר למצב האמיתי.
+      // השמירה נכשלה: מבטלים את השינוי שעשינו על המסך, בלי לפנות לענן.
       debugPrint('save failed: $e');
-      await _load();
+      if (!ref.mounted) return;
+      ref.read(noticeProvider.notifier).showError(e, listName);
+      state = wasIn
+          ? [...state, movie]
+          : state.where((m) => !m.isSame(movie)).toList();
     }
   }
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/part_mark.dart';
 import '../services/marks_repository.dart';
 import 'package:flutter/foundation.dart';
+import 'notice_provider.dart';
 
 /// מחזיק את החלקים המסומנים ברשימה אחת, מכל הסדרות יחד.
 class PartMarksNotifier extends Notifier<List<PartMark>> {
@@ -42,6 +43,8 @@ class PartMarksNotifier extends Notifier<List<PartMark>> {
     if (marks.isEmpty) return;
     // מוציאים קודם את החלקים האלה מהרשימה, כדי שסימון חוזר לא ייצור כפילות.
     final others = state.where((m) => !marks.any((x) => x.isSame(m))).toList();
+    // זוכרים אילו מהם כבר היו מסומנים, למקרה שהשמירה תיכשל.
+    final before = state.where((m) => marks.any((x) => x.isSame(m))).toList();
     state = isOn ? [...others, ...marks] : others;
     final repo = ref.read(marksRepositoryProvider);
     final series = marks.first.series;
@@ -52,10 +55,20 @@ class PartMarksNotifier extends Notifier<List<PartMark>> {
       } else {
         await repo.remove(listName, series, parts);
       }
+      if (!ref.mounted) return;
+      // מודיעים רק אחרי שהענן אישר.
+      ref
+          .read(noticeProvider.notifier)
+          .show(isOn ? NoticeKind.saved : NoticeKind.removed, listName);
     } catch (e) {
-      // השמירה נכשלה: חוזרים למה ששמור באמת בענן.
+      // השמירה נכשלה: מחזירים את החלקים האלה בדיוק למצב שהיו בו לפני הלחיצה.
       debugPrint('save failed: $e');
-      await _load();
+      if (!ref.mounted) return;
+      ref.read(noticeProvider.notifier).showError(e, listName);      
+      state = [
+        ...state.where((m) => !marks.any((x) => x.isSame(m))),
+        ...before,
+      ];
     }
   }
 }

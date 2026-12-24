@@ -115,4 +115,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noRecommendations => 'Add favorites to get recommendations.';
+
+  @override
+  String savedTo(String list) {
+    return 'Saved to $list';
+  }
+
+  @override
+  String removedFrom(String list) {
+    return 'Removed from $list';
+  }
+
+  @override
+  String get offline => 'No internet connection';
+
+  @override
+  String get notSaved => 'Not saved';
 }
