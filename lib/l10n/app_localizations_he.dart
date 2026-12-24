@@ -131,4 +131,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get notSaved => 'לא נשמר';
+
+  @override
+  String get profile => 'פרופיל';
 }

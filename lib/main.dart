@@ -9,7 +9,7 @@ import 'theme/app_theme.dart';
 import 'screens/movie_list_screen.dart';
 import 'providers/movie_lists_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'widgets/language_button.dart';
+import 'widgets/profile_button.dart';
 import 'providers/language_provider.dart';
 import 'providers/part_marks_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -45,9 +45,8 @@ class _MainAppState extends ConsumerState<MainApp> {
   @override
   Widget build(BuildContext context) {
     final language = ref.watch(languageProvider);
-    final locale = language == 'he-IL'
-        ? const Locale('he')
-        : const Locale('en');
+    // לטקסטים מספיק החלק הראשון של קוד השפה.
+    final locale = Locale(language.split('-').first);
     // המסגרת עצמה עוד לא נמצאת בתוך אפליקציה עם שפה, ולכן טוענים את התרגום ישירות.
     final l10n = lookupAppLocalizations(locale);
     // הסדר כאן חייב להתאים לסדר הכפתורים בתחתית.
@@ -78,7 +77,7 @@ class _MainAppState extends ConsumerState<MainApp> {
       debugShowCheckedModeBanner: false, // בלי הסרט האדום DEBUG
       theme: appTheme,
       // השפה קובעת גם את הכיוון: בעברית כל המסכים מתהפכים לימין לבד.
-      locale: language == 'he-IL' ? const Locale('he') : const Locale('en'),
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       // מציג את האפליקציה רק למי שמחובר, ולאחרים את מסך הכניסה.
@@ -86,15 +85,7 @@ class _MainAppState extends ConsumerState<MainApp> {
         child: Scaffold(
           appBar: AppBar(
             title: Text(l10n.appTitle),
-            actions: [
-              const LanguageButton(),
-              IconButton(
-                icon: const Icon(Icons.logout),
-                tooltip: l10n.signOut,
-                // אחרי היציאה השומר שמעל מזהה שאין משתמש, ועובר לבד למסך הכניסה.
-                onPressed: () => Supabase.instance.client.auth.signOut(),
-              ),
-            ],
+            actions: const [ProfileButton()],
           ),
           // כל המסכים נשארים חיים ורק אחד מוצג, ולכן מקום הגלילה נשמר במעבר בין לשוניות.
           body: IndexedStack(index: currentTab, children: screens),

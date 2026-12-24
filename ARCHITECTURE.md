@@ -46,7 +46,7 @@ Navigation: a bottom bar with five tabs (Home, Search, Favorites, Watchlist, Wat
 |---|---|---|---|
 | `movieApiProvider` | `Provider<MovieApi>` | The API client | `moviesPageProvider` |
 | `searchQueryProvider` | `NotifierProvider<…, String>` | The search text (`setQuery`, trimmed) | `searchPageProvider`; Search writes it |
-| `languageProvider` | `NotifierProvider<…, String>` | TMDB language, `he-IL` or `en-US` (`setLanguage`) | `moviesPageProvider`, `LanguageButton` |
+| `languageProvider` | `NotifierProvider<…, String>` | TMDB language, `he-IL` or `en-US` (`setLanguage`) | `moviesPageProvider`, `ProfilePanel` |
 | `mediaTypeProvider` | `NotifierProvider<…, String>` | `movie` or `tv` (`toggleMediaType`). The value goes straight into the TMDB path (`/movie/popular`, `/tv/popular`). Set by the `Movies \| Series` buttons (`setMediaType`) | `moviesPageProvider`, Home |
 | `moviesPageProvider` | `FutureProvider.family<MoviesPage, int>` | One page (20 items + `total_results`) of the new releases, the chosen genre (both `/discover`) or popular, in the chosen language and media type. The key is the page number, so each page is fetched once | `HomeScreen` → `PagedGrid` |
 | `searchPageProvider` | `FutureProvider.family<MoviesPage, int>` | One page of search results, same paging | `SearchScreen` → `PagedGrid` |
@@ -81,10 +81,11 @@ lib/
 ├── providers/
 │   ├── movie_lists_provider.dart MovieListNotifier + favorites, watchlist and watched providers
 │   ├── part_marks_provider.dart  PartMarksNotifier (toggle, setAll) + favorite/watchlist/watched parts of a series
-│   ├── language_provider.dart    LanguageNotifier + languageProvider
+│   ├── language_provider.dart    languages (the list to choose from), LanguageNotifier + languageProvider
 │   ├── media_type_provider.dart  MediaTypeNotifier + mediaTypeProvider (movie / tv)
 │   ├── details_provider.dart     detailsProvider, collectionProvider, seasonProvider
 │   ├── search_provider.dart      searchQueryProvider, movieApiProvider, moviesPageProvider, searchPageProvider, selectedGenreProvider, homeFeedProvider, genresProvider
+│   ├── profile_provider.dart     profileProvider: name, email and photo of the signed-in user
 │   ├── notice_provider.dart      NoticeNotifier: the last save result (saved, removed, offline, failed)
 │   └── for_you_provider.dart     similarProvider, forYouProvider, rankRecommendations
 ├── screens/
@@ -98,7 +99,7 @@ lib/
 │   ├── movie_card.dart           poster, heart, title, year
 │   ├── movie_peek.dart           long-press pop-up: poster, title, overview, list buttons; tap opens details
 │   ├── scrolling_text.dart       one line that slides to show the rest when it does not fit (season and episode names)
-│   ├── language_button.dart      🌐 menu in the top bar (Hebrew / English)
+│   ├── profile_button.dart       ProfileButton (avatar in the top bar), ProfileAvatar, ProfilePanel (name, email, language, sign out)
 │   ├── collection_row.dart       horizontal row of MovieCards for a collection
 │   ├── list_buttons.dart         favorite / watched / watchlist toggles on the details screen
 │   ├── expandable_text.dart      overview limited to 4 lines + More / Less (measured with TextPainter)

@@ -40,5 +40,6 @@
   "removedFrom": "הוסר מ{list}",
   "@removedFrom": {"placeholders": {"list": {"type": "String"}}},
   "offline": "שגיאה בחיבור לאינטרנט",
-  "notSaved": "לא נשמר"
+  "notSaved": "לא נשמר",
+  "profile": "פרופיל"
 }

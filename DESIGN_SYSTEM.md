@@ -71,9 +71,9 @@ All in `lib/theme/app_theme.dart`. Widgets never write a raw number for spacing,
 
 **Message capsule:** `surfaceHigh` pill, centered, 12 above the bottom navigation (or the keyboard), 2 seconds. Shows the icon of the list that changed; `error` Wi-Fi-off icon when offline, `error` X for any other failure.
 
-**Top bar:** `AppBar` with the title "Movie App" and, on the right, the language menu: 🌐 + `HE`/`EN` (current language), opens a menu with Hebrew / English.
+**Top bar:** `AppBar` with the title "Movie App" and, at the end, the profile circle: the Google photo, or the first letter on `accent`. It opens a `surfaceHigh` panel below it: photo, name and email, a language dropdown, sign out last.
 
-**Movies | Series:** `SegmentedButton` in the search row, right of the field, text labels, no check icon. The language moved to the top bar to leave the search field ~165px on a phone.
+**Movies | Series:** `SegmentedButton` in the search row, right of the field, text labels, no check icon. The language is in the profile panel, which leaves the search field ~165px on a phone.
 
 **Bottom bar:** `surface` color, four fixed tabs (Home, Favorites, Watchlist, Watched). Selected = `accent`, unselected = `textSecondary`.
 

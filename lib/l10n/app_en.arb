@@ -40,6 +40,7 @@
   "removedFrom": "Removed from {list}",
   "@removedFrom": {"placeholders": {"list": {"type": "String"}}},
   "offline": "No internet connection",
-  "notSaved": "Not saved"
+  "notSaved": "Not saved",
+  "profile": "Profile"
 }
 
